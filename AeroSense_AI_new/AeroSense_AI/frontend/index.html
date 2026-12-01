@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AeroSense AI | Air Quality Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>AeroSense AI</h2>
+
+        <nav>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="pages/stations.html">Stations</a>
+            <a href="pages/episodes.html">Pollution Episodes</a>
+            <a href="pages/evaluations.html">Model Evaluations</a>
+            <a href="advisory.html">Health Advisory</a>
+            <a href="environmental.html">Environmental Impact</a>
+            <a href="alerts.html">Smart Alerts</a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Air Quality Monitoring Dashboard</h1>
+
+                <p>
+                    AI-powered air pollution prediction and
+                    environmental intelligence platform
+                </p>
+            </div>
+
+            <button id="refreshButton">
+                Refresh Dashboard
+            </button>
+
+        </header>
+
+        <!-- DATASET INFORMATION -->
+        <section class="panel">
+
+            <h3>Dataset Information</h3>
+
+            <p>
+                Dataset: Beijing Multi-Site Air Quality Dataset
+                (2013–2017)
+            </p>
+
+            <p>
+                Monitoring historical air pollution patterns
+                across 12 monitoring stations in Beijing, China.
+            </p>
+
+            <p>
+                Forecasts are generated from historical dataset
+                observations and are not live sensor measurements.
+            </p>
+
+        </section>
+
+        <!-- OVERVIEW CARDS -->
+        <section class="stats-grid">
+
+            <div class="card">
+                <h3>Total Stations</h3>
+                <h2 id="stationCount">0</h2>
+                <p>Monitoring stations</p>
+            </div>
+
+            <div class="card">
+                <h3>Model Evaluations</h3>
+                <h2 id="evaluationCount">0</h2>
+                <p>Stored evaluations</p>
+            </div>
+
+            <div class="card">
+                <h3>Pollution Episodes</h3>
+                <h2 id="episodeCount">0</h2>
+                <p>Detected statistical anomalies</p>
+            </div>
+
+            <div class="card">
+                <h3>Model R² Score</h3>
+                <h2 id="modelScore">--</h2>
+                <p>Evaluation summary</p>
+            </div>
+
+        </section>
+
+        <!-- STATION SELECTION -->
+        <section class="panel">
+
+            <h2>Station Monitoring</h2>
+
+            <label for="stationSelect">
+                Select Monitoring Station
+            </label>
+
+            <select id="stationSelect">
+                <option value="">Loading stations...</option>
+            </select>
+
+            <div id="predictionInfo">
+                Select a station to view its prediction history.
+            </div>
+
+        </section>
+
+        <!-- AI FORECAST -->
+        <section class="panel">
+
+            <h2>AI-Based PM2.5 Forecast</h2>
+
+            <p>
+                Machine learning-based forecasts using
+                historical air-quality observations.
+            </p>
+
+            <label for="forecastHorizon">
+                Select Forecast Horizon
+            </label>
+
+            <select id="forecastHorizon">
+
+                <option value="1">Next 1 Hour</option>
+                <option value="6">Next 6 Hours</option>
+                <option value="24">Next 24 Hours</option>
+
+            </select>
+
+            <div class="stats-grid">
+
+                <div class="card">
+                    <h3>Forecast PM2.5</h3>
+                    <h2 id="forecastValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>Selected Station</h3>
+                    <h2 id="forecastStation">--</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Forecast Horizon</h3>
+                    <h2 id="forecastHours">--</h2>
+                </div>
+
+            </div>
+
+            <p id="forecastOrigin">
+                Forecast origin: --
+            </p>
+
+            <p id="forecastTarget">
+                Target time: --
+            </p>
+
+            <p id="forecastModel">
+                Model: --
+            </p>
+
+            <p id="forecastInfo">
+                Select a station and forecast horizon to begin.
+            </p>
+
+        </section>
+
+        <!-- HISTORICAL PREDICTION CHART -->
+        <section class="panel">
+
+            <h2>Actual vs Predicted PM2.5</h2>
+
+            <p>
+                Historical model predictions compared with
+                recorded PM2.5 observations.
+            </p>
+
+            <canvas id="predictionChart"></canvas>
+
+        </section>
+
+        <!-- POLLUTION EPISODE CHART -->
+        <section class="panel">
+
+            <h2>Pollution Episode Severity Distribution</h2>
+
+            <canvas id="episodeChart"></canvas>
+
+            <div class="severity-summary">
+
+                <p>
+                    High Episodes:
+                    <strong id="highEpisodes">0</strong>
+                </p>
+
+                <p>
+                    Moderate Episodes:
+                    <strong id="moderateEpisodes">0</strong>
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- MODEL PERFORMANCE -->
+        <section class="panel">
+
+            <h2>Model Performance Metrics</h2>
+
+            <div class="stats-grid">
+
+                <div class="card">
+                    <h3>MAE</h3>
+                    <h2 id="maeValue">--</h2>
+                    <p>Mean Absolute Error</p>
+                </div>
+
+                <div class="card">
+                    <h3>RMSE</h3>
+                    <h2 id="rmseValue">--</h2>
+                    <p>Root Mean Squared Error</p>
+                </div>
+
+                <div class="card">
+                    <h3>R² Score</h3>
+                    <h2 id="r2Value">--</h2>
+                    <p>Coefficient of Determination</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- MODULE ACCESS -->
+        <section class="panel">
+
+            <h2>Explore AeroSense AI Modules</h2>
+
+            <div class="stats-grid">
+
+                <div class="card">
+                    <h3>Health Advisory</h3>
+
+                    <p>
+                        Educational air-quality guidance
+                        for human health.
+                    </p>
+
+                    <a href="advisory.html">
+                        Open Health Advisory
+                    </a>
+                </div>
+
+                <div class="card">
+                    <h3>Environmental Impact</h3>
+
+                    <p>
+                        Explore possible impacts of air pollution
+                        on plants, wildlife and ecosystems.
+                    </p>
+
+                    <a href="environmental.html">
+                        Explore Environmental Impact
+                    </a>
+                </div>
+
+                <div class="card">
+                    <h3>Smart Alerts</h3>
+
+                    <p>
+                        View pollution-level classifications
+                        and historical alert records.
+                    </p>
+
+                    <a href="alerts.html">
+                        Open Smart Alerts
+                    </a>
+                </div>
+
+                <div class="card">
+                    <h3>Pollution Episodes</h3>
+
+                    <p>
+                        Explore detected statistical
+                        pollution anomalies.
+                    </p>
+
+                    <a href="pages/episodes.html">
+                        View Episodes
+                    </a>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+
+            <p>
+                AeroSense AI | AI-Based Air Quality Prediction
+                and Pollution Episode Detection
+            </p>
+
+            <p>
+                Historical dataset: Beijing, China (2013–2017).
+                Dashboard information is not an official health alert.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

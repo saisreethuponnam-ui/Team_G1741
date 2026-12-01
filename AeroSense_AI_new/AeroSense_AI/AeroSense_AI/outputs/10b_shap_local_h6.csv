@@ -1,0 +1,76 @@
+case,station,target_time,feature,value,shap
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_lag0,106.0,12.311234212199839
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_lag2,58.0,2.818928374925548
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_lag5,38.0,0.008420332436621436
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_lag23,13.0,0.8930988970257481
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm10,146.0,0.3429045262230588
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,co,1000.0,0.5131820483121139
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,no2,40.0,-0.10945118858844438
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,so2,30.0,1.3178968881407016
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,o3,78.0,0.3397673697776753
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,temp,0.775,2.1433887961648104
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pres,1023.0,-0.6501361197621129
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,dewp,-16.0,1.6247147047583894
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,rain,0.0,0.40780063074047845
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,wspm,1.4,3.452338591921439
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_roll3,79.0,0.012492513662103022
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_roll6,63.5,-0.10396218460114781
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_roll24,27.833333333333332,-3.585705931130981
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,hour_sin,0.25881904510252074,1.0781005919254767
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,hour_cos,0.9659258262890683,5.044263314837458
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,month_sin,0.49999999999999994,0.6954199870375497
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,month_cos,0.8660254037844387,5.835689566327186
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,wd_sin,0.7071067811865476,0.021679500402381535
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,wd_cos,-0.7071067811865475,6.5865555190734675
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,pm25_region,95.33333333333333,8.317249923698519
+28 Jan 2017 network-wide surge,Wanshouxigong,2017-01-28 01:00:00,station_code,11.0,4.112500951047476
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_lag0,4.0,-16.247896865609903
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_lag2,41.0,1.5782822975420023
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_lag5,46.0,0.43831394177521954
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_lag23,112.0,-0.3494929167630252
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm10,4.0,-0.6848908778912239
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,co,500.0,0.5175670318840266
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,no2,15.0,-0.3145382121216933
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,so2,2.0,-0.7047638207768614
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,o3,500.0,0.7878451716958246
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,temp,24.3,-0.3898756962651584
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pres,992.4,-0.4369068210871996
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,dewp,23.4,4.8285768141776115
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,rain,6.8,-15.130249515432322
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,wspm,0.9,3.446971104085974
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_roll3,25.333333333333332,-0.006521775562666754
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_roll6,32.666666666666664,0.11643813110306311
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_roll24,77.45833333333333,0.37673761344156187
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,hour_sin,-0.8660254037844385,2.6123247249641217
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,hour_cos,-0.5000000000000004,-0.2819161536540724
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,month_sin,-0.4999999999999997,-1.5655599403229097
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,month_cos,-0.8660254037844388,0.00873306245550598
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,wd_sin,-0.7071067811865477,-0.18454934527950861
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,wd_cos,0.7071067811865474,-4.588160851424343
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,pm25_region,31.083333333333332,-19.028351093735534
+Dingling 12 Jul 2016 (old model failed here),Dingling,2016-07-12 16:00:00,station_code,2.0,-4.878338890117889
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_lag0,35.0,-8.64135747853779
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_lag2,43.0,2.187035817618641
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_lag5,26.0,0.530591777633953
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_lag23,9.0,0.9578005839834045
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm10,55.0,-0.9629143735077239
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,co,500.0,0.39082959613085677
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,no2,32.0,-0.4455743440686035
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,so2,8.0,-0.3433212195693631
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,o3,45.0,-1.0373552171269793
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,temp,17.0,0.6357978442462926
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pres,1017.5,-0.7615870161343796
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,dewp,1.4,-0.17153680731624554
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,rain,0.0,0.20495635186688865
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,wspm,2.1,-2.4089453217204504
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_roll3,44.333333333333336,0.07680982057822305
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_roll6,35.333333333333336,0.2859004867887762
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_roll24,27.458333333333332,-1.4566435751927873
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,hour_sin,-0.8660254037844386,5.713999151959298
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,hour_cos,0.5000000000000001,3.1630113283698478
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,month_sin,-0.8660254037844386,-0.31496782317769245
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,month_cos,0.5000000000000001,4.05652533381226
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,wd_sin,-0.7071067811865475,-0.1965647637023089
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,wd_cos,-0.7071067811865477,8.921709934140583
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,pm25_region,33.36363636363637,-24.88715432765253
+typical hour (error closest to the median),Dongsi,2016-10-09 20:00:00,station_code,3.0,2.664563158722597

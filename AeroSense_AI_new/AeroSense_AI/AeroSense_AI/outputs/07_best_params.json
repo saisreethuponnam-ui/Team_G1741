@@ -1,0 +1,88 @@
+{
+  "stations": [
+    "Aotizhongxin",
+    "Changping",
+    "Dingling",
+    "Dongsi",
+    "Guanyuan",
+    "Gucheng",
+    "Huairou",
+    "Nongzhanguan",
+    "Shunyi",
+    "Tiantan",
+    "Wanliu",
+    "Wanshouxigong"
+  ],
+  "feature_set": "E_wind+region",
+  "features": [
+    "pm25_lag0",
+    "pm25_lag2",
+    "pm25_lag5",
+    "pm25_lag23",
+    "pm10",
+    "co",
+    "no2",
+    "so2",
+    "o3",
+    "temp",
+    "pres",
+    "dewp",
+    "rain",
+    "wspm",
+    "pm25_roll3",
+    "pm25_roll6",
+    "pm25_roll24",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "wd_sin",
+    "wd_cos",
+    "pm25_region",
+    "station_code"
+  ],
+  "fill_limit": null,
+  "early_stopping": false,
+  "validation_cutoff": "2016-05-11 13:00:00",
+  "horizons": {
+    "1": {
+      "candidate": "cand2",
+      "params": {
+        "learning_rate": 0.03,
+        "max_iter": 200,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 20,
+        "l2_regularization": 10.0
+      },
+      "decision": "best candidate cand2: -0.66% MAE vs default CI [-1.11,-0.24], better in 4/4 folds -> ADOPTED",
+      "val_MAE": 9.377668282293603,
+      "val_skill_vs_persistence_pct": 6.910746396490253
+    },
+    "6": {
+      "candidate": "cand8",
+      "params": {
+        "learning_rate": 0.03,
+        "max_iter": 300,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 50,
+        "l2_regularization": 0.0
+      },
+      "decision": "best candidate cand8: -0.74% MAE vs default CI [-1.26,-0.26], better in 3/4 folds -> ADOPTED",
+      "val_MAE": 27.48958730034809,
+      "val_skill_vs_persistence_pct": 12.424201893611631
+    },
+    "24": {
+      "candidate": "cand3",
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 100,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 200,
+        "l2_regularization": 1.0
+      },
+      "decision": "best candidate cand3: -2.25% MAE vs default CI [-3.71,-0.82], better in 4/4 folds -> ADOPTED",
+      "val_MAE": 50.60951338341325,
+      "val_skill_vs_persistence_pct": 9.746006591548328
+    }
+  }
+}

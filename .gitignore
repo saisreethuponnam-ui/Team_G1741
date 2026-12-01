@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.env
+**/feature_engineered.csv
+**/best_model.pkl

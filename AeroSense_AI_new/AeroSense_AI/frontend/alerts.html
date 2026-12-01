@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSense AI | Smart Alerts</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .alert-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .alert-controls select,
+        .alert-controls button {
+            padding: 11px 16px;
+            border-radius: 8px;
+            border: 1px solid #d4e0e8;
+        }
+
+        .alert-controls button {
+            background: #176b87;
+            color: white;
+            cursor: pointer;
+        }
+
+        .alert-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-top: 22px;
+        }
+
+        .alert-card {
+            background: white;
+            border: 1px solid #e5edf2;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .alert-card h3 {
+            color: #176b87;
+            margin-bottom: 12px;
+        }
+
+        .alert-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #172b3a;
+        }
+
+        .current-alert {
+            margin-top: 22px;
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid #e5edf2;
+        }
+
+        .alert-result {
+            margin-top: 16px;
+            background: #f4f8fb;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.7;
+        }
+
+        .alert-level {
+            font-size: 20px;
+            font-weight: 700;
+            color: #176b87;
+        }
+
+        .alert-history {
+            margin-top: 22px;
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            overflow-x: auto;
+        }
+
+        .alert-history table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .alert-history th,
+        .alert-history td {
+            padding: 13px;
+            border-bottom: 1px solid #e5edf2;
+            text-align: left;
+        }
+
+        #statusMessage {
+            margin-top: 14px;
+            color: #176b87;
+        }
+
+        @media(max-width: 850px) {
+            .alert-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>AeroSense AI</h2>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="pages/stations.html">Stations</a>
+            <a href="pages/episodes.html">Pollution Episodes</a>
+            <a href="pages/evaluations.html">Model Evaluations</a>
+            <a href="advisory.html">Health Advisory</a>
+            <a href="environmental.html">Environmental Impact</a>
+            <a href="alerts.html" class="active">Smart Alerts</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Smart Pollution Alerts</h1>
+            <p>
+                Monitor station-wise PM2.5 readings and identify
+                potentially concerning pollution levels.
+            </p>
+        </header>
+
+        <section class="card">
+            <h2>Monitoring Controls</h2>
+
+            <div class="alert-controls">
+                <select id="stationSelect">
+                    <option value="">Loading stations...</option>
+                </select>
+
+                <button id="refreshButton">
+                    Refresh Alerts
+                </button>
+            </div>
+
+            <p id="statusMessage">Loading pollution information...</p>
+        </section>
+
+        <section class="alert-grid">
+
+            <div class="alert-card">
+                <h3>📊 Latest PM2.5</h3>
+                <div class="alert-number" id="pmValue">--</div>
+                <p>Latest recorded reading</p>
+            </div>
+
+            <div class="alert-card">
+                <h3>🚦 Pollution Level</h3>
+                <div class="alert-number" id="pollutionLevel">--</div>
+                <p>Demonstration category</p>
+            </div>
+
+            <div class="alert-card">
+                <h3>📍 Selected Station</h3>
+                <div class="alert-number" id="stationName">--</div>
+                <p>Currently monitored station</p>
+            </div>
+
+        </section>
+
+        <section class="current-alert">
+            <h2>🔔 Current Pollution Alert</h2>
+
+            <div class="alert-result" id="alertResult">
+                <p>Waiting for monitoring data...</p>
+            </div>
+        </section>
+
+        <section class="alert-history">
+            <h2>📋 Recent Reading History</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>PM2.5</th>
+                        <th>Alert Level</th>
+                    </tr>
+                </thead>
+
+                <tbody id="alertTableBody">
+                    <tr>
+                        <td colspan="3">Loading readings...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="data-note">
+            <strong>Note:</strong>
+            These are demonstration alerts based on recorded PM2.5
+            readings, not official AQI classifications or emergency
+            notifications. They do not send SMS, email or push
+            notifications.
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/alerts.js"></script>
+
+</body>
+</html>

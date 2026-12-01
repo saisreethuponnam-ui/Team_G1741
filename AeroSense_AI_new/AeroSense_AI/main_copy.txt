@@ -1,0 +1,487 @@
+
+from contextlib import asynccontextmanager
+from math import sqrt
+
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
+from sqlalchemy import text, func
+
+from backend.database.connection import engine, Base, get_db
+from backend.database import models
+
+from backend.services.prediction_service import (
+    get_stations,
+    predict_station,
+    predict_station_history
+)
+
+from backend.services.evaluation_service import save_all_evaluations
+from backend.services.episode_service import detect_episodes
+
+
+# --------------------------------------------------
+# 1. DATABASE INITIALIZATION
+# --------------------------------------------------
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+# --------------------------------------------------
+# 2. FASTAPI APPLICATION
+# --------------------------------------------------
+
+app = FastAPI(
+    title="AeroSense AI",
+    description="Air Quality Prediction and Pollution Episode Detection System",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+
+# --------------------------------------------------
+# 3. CORS CONFIGURATION
+# --------------------------------------------------
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# --------------------------------------------------
+# 4. HOME
+# --------------------------------------------------
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to AeroSense AI",
+        "status": "Application running"
+    }
+
+
+# --------------------------------------------------
+# 5. HEALTH CHECK
+# --------------------------------------------------
+
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "project": "AeroSense AI"
+    }
+
+
+# --------------------------------------------------
+# 6. DATABASE STATUS
+# --------------------------------------------------
+
+@app.get("/db-status")
+def database_status(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+
+        return {
+            "database": "MySQL",
+            "status": "connected",
+            "database_name": "aerosense_db"
+        }
+
+    except Exception as e:
+        return {
+            "database": "MySQL",
+            "status": "error",
+            "message": str(e)
+        }
+
+
+# --------------------------------------------------
+# 7. GET ALL MONITORING STATIONS
+# --------------------------------------------------
+
+@app.get("/api/stations")
+def stations():
+    station_list = get_stations()
+
+    return {
+        "total_stations": len(station_list),
+        "stations": station_list
+    }
+
+
+# --------------------------------------------------
+# 8. RUN HISTORICAL EVALUATIONS
+# --------------------------------------------------
+
+@app.post("/api/evaluations/run")
+def run_evaluations(db: Session = Depends(get_db)):
+    try:
+        return save_all_evaluations(db)
+
+    except Exception as e:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+# --------------------------------------------------
+# 9. GET ALL EVALUATION RECORDS
+# --------------------------------------------------
+
+@app.get("/api/evaluations")
+def get_all_evaluations(db: Session = Depends(get_db)):
+    records = (
+        db.query(
+            models.PredictionEvaluation,
+            models.Station.station_name
+        )
+        .join(
+            models.Station,
+            models.PredictionEvaluation.station_id
+            == models.Station.id
+        )
+        .order_by(
+            models.PredictionEvaluation.observed_at.desc()
+        )
+        .all()
+    )
+
+    return {
+        "total_evaluations": len(records),
+        "results": [
+            {
+                "station": station_name,
+                "observed_at": evaluation.observed_at.isoformat(),
+                "actual_pm25": evaluation.actual_pm25,
+                "predicted_pm25": evaluation.predicted_pm25,
+                "absolute_error": evaluation.absolute_error,
+                "model_name": evaluation.model_name
+            }
+            for evaluation, station_name in records
+        ]
+    }
+
+
+# --------------------------------------------------
+# 10. EVALUATION SUMMARY
+# --------------------------------------------------
+
+@app.get("/api/evaluations/summary")
+def evaluation_summary(db: Session = Depends(get_db)):
+    records = db.query(
+        models.PredictionEvaluation
+    ).all()
+
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="No evaluation records available"
+        )
+
+    actual = [r.actual_pm25 for r in records]
+    predicted = [r.predicted_pm25 for r in records]
+
+    total = len(records)
+
+    mae = sum(
+        abs(a - p)
+        for a, p in zip(actual, predicted)
+    ) / total
+
+    mse = sum(
+        (a - p) ** 2
+        for a, p in zip(actual, predicted)
+    ) / total
+
+    rmse = sqrt(mse)
+
+    mean_actual = sum(actual) / total
+
+    total_variance = sum(
+        (a - mean_actual) ** 2
+        for a in actual
+    )
+
+    residual_sum = sum(
+        (a - p) ** 2
+        for a, p in zip(actual, predicted)
+    )
+
+    r2 = (
+        1 - residual_sum / total_variance
+        if total_variance > 0
+        else None
+    )
+
+    return {
+        "total_evaluations": total,
+        "mae": round(mae, 2),
+        "rmse": round(rmse, 2),
+        "r2_score": round(r2, 4) if r2 is not None else None,
+        "note": (
+            "Metrics are calculated from one latest historical "
+            "evaluation per station, not the full test dataset."
+        )
+    }
+
+
+# --------------------------------------------------
+# 11. GET EVALUATION FOR ONE STATION
+# --------------------------------------------------
+
+@app.get("/api/evaluations/{station_name}")
+def get_station_evaluation(
+    station_name: str,
+    db: Session = Depends(get_db)
+):
+    records = (
+        db.query(models.PredictionEvaluation)
+        .join(models.Station)
+        .filter(
+            models.Station.station_name == station_name
+        )
+        .order_by(
+            models.PredictionEvaluation.observed_at.desc()
+        )
+        .all()
+    )
+
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="No evaluation records found for this station"
+        )
+
+    return {
+        "station": station_name,
+        "total_evaluations": len(records),
+        "results": [
+            {
+                "observed_at": record.observed_at.isoformat(),
+                "actual_pm25": record.actual_pm25,
+                "predicted_pm25": record.predicted_pm25,
+                "absolute_error": record.absolute_error,
+                "model_name": record.model_name
+            }
+            for record in records
+        ]
+    }
+
+
+# --------------------------------------------------
+# 12. POLLUTION EPISODE DETECTION
+# --------------------------------------------------
+
+@app.post("/api/episodes/detect")
+def run_episode_detection(db: Session = Depends(get_db)):
+    try:
+        return detect_episodes(db)
+
+    except Exception as e:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+# --------------------------------------------------
+# 13. GET ALL POLLUTION EPISODES
+# --------------------------------------------------
+
+@app.get("/api/episodes")
+def get_all_episodes(db: Session = Depends(get_db)):
+    records = (
+        db.query(
+            models.PollutionEpisode,
+            models.Station.station_name
+        )
+        .join(
+            models.Station,
+            models.PollutionEpisode.station_id
+            == models.Station.id
+        )
+        .order_by(
+            models.PollutionEpisode.start_time.desc()
+        )
+        .all()
+    )
+
+    return {
+        "total_episodes": len(records),
+        "results": [
+            {
+                "station": station_name,
+                "start_time": episode.start_time.isoformat(),
+                "end_time": episode.end_time.isoformat(),
+                "episode_type": episode.episode_type,
+                "severity": episode.severity,
+                "observed_pm25": episode.observed_pm25,
+                "predicted_pm25": episode.predicted_pm25,
+                "residual": episode.residual,
+                "description": episode.description
+            }
+            for episode, station_name in records
+        ]
+    }
+
+
+# --------------------------------------------------
+# 14. POLLUTION EPISODE SUMMARY
+# --------------------------------------------------
+
+@app.get("/api/episodes/summary")
+def episode_summary(db: Session = Depends(get_db)):
+    total = db.query(
+        func.count(models.PollutionEpisode.id)
+    ).scalar()
+
+    high = db.query(
+        func.count(models.PollutionEpisode.id)
+    ).filter(
+        models.PollutionEpisode.severity == "High"
+    ).scalar()
+
+    moderate = db.query(
+        func.count(models.PollutionEpisode.id)
+    ).filter(
+        models.PollutionEpisode.severity == "Moderate"
+    ).scalar()
+
+    return {
+        "total_episodes": total or 0,
+        "high_severity": high or 0,
+        "moderate_severity": moderate or 0
+    }
+
+
+# --------------------------------------------------
+# 15. GET EPISODES FOR ONE STATION
+# --------------------------------------------------
+
+@app.get("/api/episodes/station/{station_name}")
+def get_station_episodes(
+    station_name: str,
+    db: Session = Depends(get_db)
+):
+    records = (
+        db.query(models.PollutionEpisode)
+        .join(models.Station)
+        .filter(
+            models.Station.station_name == station_name
+        )
+        .order_by(
+            models.PollutionEpisode.start_time.desc()
+        )
+        .all()
+    )
+
+    if not records:
+        raise HTTPException(
+            status_code=404,
+            detail="No pollution episodes found for this station"
+        )
+
+    return {
+        "station": station_name,
+        "total_episodes": len(records),
+        "results": [
+            {
+                "start_time": episode.start_time.isoformat(),
+                "end_time": episode.end_time.isoformat(),
+                "episode_type": episode.episode_type,
+                "severity": episode.severity,
+                "observed_pm25": episode.observed_pm25,
+                "predicted_pm25": episode.predicted_pm25,
+                "residual": episode.residual,
+                "description": episode.description
+            }
+            for episode in records
+        ]
+    }
+
+
+# --------------------------------------------------
+# 16. GET HISTORICAL PREDICTIONS FOR ALL STATIONS
+# --------------------------------------------------
+
+@app.get("/api/predictions")
+def all_predictions():
+    results = []
+
+    for station in get_stations():
+        results.append(
+            predict_station(station)
+        )
+
+    return {
+        "total_stations": len(results),
+        "results": results
+    }
+
+
+# --------------------------------------------------
+# 17. GET HISTORICAL PREDICTION FOR ONE STATION
+# --------------------------------------------------
+
+@app.get("/api/predictions/{station_name}")
+def station_prediction(station_name: str):
+    try:
+        return predict_station(station_name)
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e)
+        )
+
+
+# --------------------------------------------------
+# 18. GET MULTIPLE HISTORICAL PREDICTIONS FOR ONE STATION
+# --------------------------------------------------
+
+@app.get("/api/predictions/history/{station_name}")
+def station_prediction_history(
+    station_name: str,
+    limit: int = 30
+):
+    try:
+        if limit < 1 or limit > 500:
+            raise HTTPException(
+                status_code=400,
+                detail="Limit must be between 1 and 500"
+            )
+
+        return predict_station_history(
+            station_name,
+            limit
+        )
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e)
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )

@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Details | AeroSense AI</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h2>AeroSense AI</h2>
+            <p>Air Quality Intelligence</p>
+
+            <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="stations.html" class="active">Stations</a>
+            <a href="episodes.html">Pollution Episodes</a>
+            <a href="evaluations.html">Model Evaluations</a>
+            <a href="../advisory.html">Health Advisory</a>
+            <a href="../environmental.html">Environmental Impact</a>
+            <a href="../alerts.html">Smart Alerts</a>
+        </nav>
+        </aside>
+
+        <main class="main-content">
+            <h1>Monitoring Stations</h1>
+            <p>Explore air quality readings and prediction history for each station.</p>
+
+            <section class="card">
+                <label for="stationSelect">Select Monitoring Station</label>
+                <select id="stationSelect">
+                    <option value="">Loading stations...</option>
+                </select>
+            </section>
+
+            <section class="stats-grid">
+                <div class="card">
+                    <h3>Latest Actual PM2.5</h3>
+                    <h2 id="actualValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>Latest Predicted PM2.5</h3>
+                    <h2 id="predictedValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>Prediction Error</h3>
+                    <h2 id="errorValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>Historical Records</h3>
+                    <h2 id="recordCount">--</h2>
+                    <p>Records displayed</p>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>PM2.5 Actual vs Predicted</h2>
+                <canvas id="stationChart"></canvas>
+            </section>
+
+            <section class="card">
+                <h2>Station Information</h2>
+                <p id="stationInfo">Select a station to view its details.</p>
+                <p id="lastUpdated"></p>
+            </section>
+
+            <section class="card">
+                <h2>Station-wise Evaluation</h2>
+                <p>MAE: <strong id="stationMAE">--</strong></p>
+                <p>RMSE: <strong id="stationRMSE">--</strong></p>
+                <p>R² Score: <strong id="stationR2">--</strong></p>
+            </section>
+
+            <section class="card">
+                <h2>Recent Pollution Episodes</h2>
+                <div id="episodeList">Loading episodes...</div>
+            </section>
+
+            <button id="refreshButton">Refresh Data</button>
+            <p id="statusMessage"></p>
+        </main>
+    </div>
+
+    <script src="../js/stations.js"></script>
+</body>
+</html>

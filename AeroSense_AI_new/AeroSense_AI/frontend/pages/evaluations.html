@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Evaluations | AeroSense AI</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+
+        <aside class="sidebar">
+            <h2>AeroSense AI</h2>
+            <p>Air Quality Intelligence</p>
+
+            <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="stations.html">Stations</a>
+            <a href="episodes.html">Pollution Episodes</a>
+            <a href="evaluations.html" class="active">Model Evaluations</a>
+            <a href="../advisory.html">Health Advisory</a>
+            <a href="../environmental.html">Environmental Impact</a>
+            <a href="../alerts.html">Smart Alerts</a>
+        </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <h1>Machine Learning Model Evaluation</h1>
+            <p>
+                Evaluate prediction performance using statistical
+                metrics and station-wise comparisons.
+            </p>
+
+            <!-- OVERALL METRICS -->
+            <section class="stats-grid">
+
+                <div class="card">
+                    <h3>Mean Absolute Error (MAE)</h3>
+                    <h2 id="maeValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>Root Mean Squared Error (RMSE)</h3>
+                    <h2 id="rmseValue">--</h2>
+                    <p>µg/m³</p>
+                </div>
+
+                <div class="card">
+                    <h3>R² Score</h3>
+                    <h2 id="r2Value">--</h2>
+                    <p>Model fit score</p>
+                </div>
+
+                <div class="card">
+                    <h3>Evaluated Stations</h3>
+                    <h2 id="stationCount">--</h2>
+                    <p>Monitoring stations</p>
+                </div>
+
+            </section>
+
+            <!-- METRIC EXPLANATIONS -->
+            <section class="card">
+                <h2>Understanding Evaluation Metrics</h2>
+
+                <p><strong>MAE:</strong> Average absolute difference between actual and predicted values. Lower is better.</p>
+
+                <p><strong>RMSE:</strong> Measures prediction errors while giving larger errors more weight. Lower is better.</p>
+
+                <p><strong>R² Score:</strong> Indicates how much variation in the observed values is explained by the model. Higher is generally better.</p>
+            </section>
+
+            <!-- STATION SELECTOR -->
+            <section class="card">
+                <h2>Station-wise Evaluation</h2>
+
+                <label for="stationSelect">Select Monitoring Station</label>
+
+                <select id="stationSelect">
+                    <option value="">Loading stations...</option>
+                </select>
+
+                <div class="stats-grid">
+                    <div class="card">
+                        <h3>Station MAE</h3>
+                        <h2 id="stationMAE">--</h2>
+                    </div>
+
+                    <div class="card">
+                        <h3>Station RMSE</h3>
+                        <h2 id="stationRMSE">--</h2>
+                    </div>
+
+                    <div class="card">
+                        <h3>Station R²</h3>
+                        <h2 id="stationR2">--</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CHARTS -->
+            <section class="card">
+                <h2>Evaluation Metrics Comparison</h2>
+                <canvas id="metricsChart"></canvas>
+            </section>
+
+            <section class="card">
+                <h2>Prediction Evaluation History</h2>
+
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Station</th>
+                                <th>MAE</th>
+                                <th>RMSE</th>
+                                <th>R² Score</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="evaluationTableBody">
+                            <tr>
+                                <td colspan="4">Loading evaluation records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <button id="refreshButton">Refresh Evaluations</button>
+
+            <p id="statusMessage"></p>
+
+            <p>
+                <small>
+                    Note: Overall evaluation metrics and station-wise
+                    evaluation results may use different evaluation
+                    records. Interpret them according to their evaluation scope.
+                </small>
+            </p>
+
+        </main>
+    </div>
+
+    <script src="../js/evaluations.js"></script>
+</body>
+</html>

@@ -1,0 +1,826 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================
+   AEROSENSE AI - PROFESSIONAL DESIGN SYSTEM
+========================================= */
+
+:root {
+    --background: #f0f4f9;
+    --surface: #ffffff;
+    --sidebar: #10283f;
+    --sidebar-light: #193d59;
+
+    --primary: #1677a3;
+    --primary-dark: #105b80;
+    --primary-light: #e7f3fa;
+
+    --teal: #0d9488;
+    --green: #159b73;
+    --orange: #e99b39;
+    --red: #df5b62;
+
+    --text: #172b3a;
+    --muted: #718096;
+    --border: #dce5ee;
+
+    --shadow: 0 5px 18px rgba(24, 48, 75, 0.07);
+    --shadow-hover: 0 10px 25px rgba(24, 48, 75, 0.12);
+
+    --radius: 14px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+
+.sidebar {
+    width: 255px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: linear-gradient(180deg, #10283f, #153b55);
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+    border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.sidebar h2 {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    margin-bottom: 3px;
+}
+
+.sidebar > p {
+    color: #a9c0cc;
+    font-size: 11px;
+    margin-bottom: 35px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #13a89e, #1684b5);
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 5px 15px rgba(19,168,158,0.25);
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.sidebar nav a {
+    text-decoration: none;
+    color: #b9cbd7;
+    padding: 13px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: rgba(40, 145, 176, 0.23);
+    color: white;
+    border-color: rgba(95, 194, 211, 0.2);
+    transform: translateX(3px);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid #315268;
+    padding-top: 20px;
+}
+
+.sidebar-bottom p {
+    font-size: 10px;
+    color: #66d0c5;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.sidebar-bottom span {
+    font-size: 11px;
+    color: #b9cbd7;
+}
+
+/* =========================================
+   MAIN CONTENT
+========================================= */
+
+.main-content {
+    margin-left: 255px;
+    padding: 35px 40px;
+    min-height: 100vh;
+    max-width: 1800px;
+}
+
+.main-content > h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin-bottom: 5px;
+}
+
+.main-content > p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+.system-status {
+    background: #ffffff;
+    border: 1px solid #cfe9df;
+    color: #16845f;
+    padding: 11px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+}
+
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+/* =========================================
+   WELCOME BANNER
+========================================= */
+
+.welcome {
+    background: linear-gradient(120deg, #123c59, #147e91);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 17px;
+    padding: 34px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    box-shadow: 0 9px 25px rgba(17, 74, 103, 0.16);
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    right: 80px;
+    top: -120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: #a7e5df;
+    margin-bottom: 13px;
+    font-weight: 700;
+}
+
+.welcome h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.welcome p:last-child {
+    color: #d0e6ec;
+    font-size: 13px;
+}
+
+.welcome-icon {
+    font-size: 65px;
+    padding-right: 20px;
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.section-heading,
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.section-heading h2,
+.panel-heading h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.section-heading p,
+.panel-heading p {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* =========================================
+   STATISTICS CARDS
+========================================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.stats-grid > .card,
+.stat-card {
+    background: var(--surface);
+    padding: 23px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-grid > .card::before,
+.stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(180deg, #1684b5, #20a69c);
+}
+
+.stats-grid > .card:hover,
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: #bdd8e8;
+}
+
+.stats-grid h3,
+.stat-card p {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.stats-grid h2,
+.stat-card h2 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 10px 0 3px;
+    color: var(--text);
+}
+
+.stats-grid .card p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.stat-icon {
+    display: inline-grid;
+    place-items: center;
+    background: var(--primary-light);
+    color: var(--primary);
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+/* =========================================
+   GENERAL CARDS AND PANELS
+========================================= */
+
+.card,
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 25px;
+    margin-bottom: 22px;
+    min-width: 0;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.panel:hover {
+    border-color: #c9dce9;
+}
+
+.card h2,
+.panel h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 17px;
+    color: var(--text);
+}
+
+.card h3 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+}
+
+/* =========================================
+   FORECAST SECTION
+========================================= */
+
+#forecastValue {
+    color: var(--primary);
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+#forecastStation,
+#forecastHours {
+    font-weight: 700;
+    color: var(--text);
+}
+
+#forecastHorizon {
+    border: 1px solid #cbdce9;
+    background: #f5faff;
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+#forecastInfo,
+#forecastOrigin,
+#forecastTarget,
+#forecastModel {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* =========================================
+   CHARTS
+========================================= */
+
+.card canvas,
+.panel canvas {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    max-height: 300px;
+}
+
+#predictionChart,
+#stationChart {
+    max-height: 330px;
+}
+
+#episodeChart,
+#severityChart {
+    max-height: 250px;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+#metricsChart {
+    max-height: 280px;
+}
+
+.chart-container {
+    height: 270px;
+    margin-top: 20px;
+    position: relative;
+}
+
+.doughnut-container {
+    height: 220px;
+}
+
+.info-text {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 15px;
+}
+
+/* =========================================
+   FORMS AND FILTERS
+========================================= */
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 12px 0 7px;
+}
+
+select,
+input,
+textarea {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: #ffffff;
+    border: 1px solid #d4e0e9;
+    border-radius: 9px;
+    padding: 12px 14px;
+    outline: none;
+    max-width: 100%;
+    transition: all 0.2s ease;
+}
+
+select:hover,
+input:hover,
+textarea:hover {
+    border-color: #9dbdce;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(22,119,163,0.12);
+}
+
+#stationSelect,
+#stationFilter,
+#severityFilter {
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 12px;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+button {
+    font-family: inherit;
+    border: none;
+    background: linear-gradient(135deg, #1677a3, #12688d);
+    color: white;
+    padding: 11px 19px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 7px 7px 7px 0;
+    transition: all 0.2s ease;
+    box-shadow: 0 3px 9px rgba(22,119,163,0.15);
+}
+
+button:hover {
+    background: linear-gradient(135deg, #105f86, #0e5275);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(22,119,163,0.23);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(22,119,163,0.25);
+    outline-offset: 2px;
+}
+
+#resetButton {
+    background: #e9eef3;
+    color: var(--text);
+    box-shadow: none;
+}
+
+#resetButton:hover {
+    background: #dce4eb;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.card table,
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+thead {
+    background: #edf4f8;
+}
+
+th {
+    color: #526777;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+th, td {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+tbody tr:hover {
+    background: #eaf4f9;
+}
+
+td {
+    color: #435867;
+}
+
+.card div[style*="overflow-x"] {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* =========================================
+   EVALUATION
+========================================= */
+
+.evaluation-panel {
+    margin-bottom: 25px;
+}
+
+.evaluation-panel a {
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.evaluation-panel a:hover {
+    text-decoration: underline;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.metrics-grid div {
+    background: #f3f7fa;
+    border: 1px solid #e1eaf0;
+    padding: 19px;
+    border-radius: 11px;
+}
+
+.metrics-grid span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metrics-grid h2 {
+    margin-top: 10px;
+    font-size: 23px;
+}
+
+/* =========================================
+   STATUS AND FOOTER
+========================================= */
+
+#statusMessage {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 2;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 25px;
+}
+
+small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+::-webkit-scrollbar-track {
+    background: #edf1f5;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #b8c9d5;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #829eae;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .main-content {
+        padding: 28px;
+    }
+}
+
+@media (max-width: 700px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 18px;
+    }
+
+    .sidebar > p {
+        margin-bottom: 18px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar nav a {
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 22px 15px;
+    }
+
+    .main-content > h1 {
+        font-size: 22px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .welcome {
+        padding: 22px;
+    }
+
+    .welcome h2 {
+        font-size: 19px;
+    }
+
+    .welcome-icon {
+        font-size: 40px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stats-grid > .card,
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stats-grid h2,
+    .stat-card h2 {
+        font-size: 22px;
+    }
+
+    .card,
+    .panel {
+        padding: 17px;
+    }
+
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card canvas,
+    .panel canvas {
+        max-height: 250px;
+    }
+
+    th, td {
+        padding: 10px;
+    }
+}
+
+@media (max-width: 380px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

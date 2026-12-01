@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroSense AI | Environmental Impact</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .environment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-top: 24px;
+        }
+
+        .environment-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid #e5edf2;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .environment-icon {
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .environment-card h2 {
+            color: #176b87;
+            margin-bottom: 12px;
+        }
+
+        .environment-card p {
+            color: #526575;
+            line-height: 1.7;
+        }
+
+        .environment-card ul {
+            padding-left: 20px;
+            margin-top: 14px;
+            line-height: 1.9;
+            color: #405465;
+        }
+
+        .environment-banner {
+            background: #e6f4f8;
+            padding: 24px;
+            border-radius: 14px;
+            margin-top: 22px;
+        }
+
+        .environment-banner h2 {
+            color: #176b87;
+            margin-bottom: 12px;
+        }
+
+        .environment-banner p {
+            line-height: 1.7;
+            color: #405465;
+        }
+
+        .data-note {
+            background: #fff8e8;
+            border-left: 4px solid #e4aa36;
+            padding: 18px;
+            margin-top: 22px;
+            border-radius: 8px;
+            line-height: 1.7;
+            color: #66501e;
+        }
+
+        @media(max-width: 800px) {
+            .environment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>AeroSense AI</h2>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="pages/stations.html">Stations</a>
+            <a href="pages/episodes.html">Pollution Episodes</a>
+            <a href="pages/evaluations.html">Model Evaluations</a>
+            <a href="advisory.html">Health Advisory</a>
+            <a href="environmental.html" class="active">Environmental Impact</a>
+            <a href="alerts.html">Smart Alerts</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header>
+            <h1>Environmental Impact Awareness</h1>
+            <p>
+                Explore how air pollution can affect plants,
+                wildlife, water ecosystems and the environment.
+            </p>
+        </header>
+
+        <section class="environment-banner">
+            <h2>🌍 Why Environmental Awareness Matters</h2>
+            <p>
+                Air pollution affects more than human health.
+                Certain pollutants can influence vegetation,
+                wildlife, soil, water bodies and ecosystems.
+                Understanding these impacts helps communities
+                make informed environmental decisions.
+            </p>
+        </section>
+
+        <section class="environment-grid">
+
+            <div class="environment-card">
+                <div class="environment-icon">🌱</div>
+
+                <h2>Impact on Plants</h2>
+
+                <p>
+                    Air pollutants such as ground-level ozone
+                    and sulfur dioxide can affect plant growth
+                    and vegetation.
+                </p>
+
+                <ul>
+                    <li>Damage to leaves and plant tissues</li>
+                    <li>Reduced photosynthesis in some plants</li>
+                    <li>Changes in crop growth and productivity</li>
+                    <li>Stress on forests and vegetation</li>
+                </ul>
+            </div>
+
+            <div class="environment-card">
+                <div class="environment-icon">🐦</div>
+
+                <h2>Impact on Wildlife</h2>
+
+                <p>
+                    Pollution can affect wildlife directly
+                    through exposure and indirectly by changing
+                    their habitats and food sources.
+                </p>
+
+                <ul>
+                    <li>Respiratory stress in exposed animals</li>
+                    <li>Changes in habitat quality</li>
+                    <li>Pollutants entering food chains</li>
+                    <li>Disturbance to sensitive ecosystems</li>
+                </ul>
+            </div>
+
+            <div class="environment-card">
+                <div class="environment-icon">💧</div>
+
+                <h2>Impact on Water Ecosystems</h2>
+
+                <p>
+                    Some air pollutants can enter water bodies
+                    through atmospheric deposition and rainfall.
+                    This can contribute to changes in water
+                    chemistry.
+                </p>
+
+                <ul>
+                    <li>Acidification of sensitive lakes</li>
+                    <li>Changes in aquatic habitats</li>
+                    <li>Stress on aquatic organisms</li>
+                    <li>Changes in ecosystem balance</li>
+                </ul>
+            </div>
+
+            <div class="environment-card">
+                <div class="environment-icon">🌦️</div>
+
+                <h2>Climate and Acid Rain</h2>
+
+                <p>
+                    Different air pollutants have different
+                    environmental effects. Some contribute
+                    to climate change, while others contribute
+                    to acid deposition.
+                </p>
+
+                <ul>
+                    <li>Greenhouse gases contribute to warming</li>
+                    <li>SO₂ and NOₓ contribute to acid deposition</li>
+                    <li>Air pollution can reduce visibility</li>
+                    <li>Environmental changes can affect ecosystems</li>
+                </ul>
+            </div>
+
+        </section>
+
+        <section class="environment-banner">
+            <h2>♻️ Steps Toward a Cleaner Environment</h2>
+
+            <ul>
+                <li>Use public transport when practical.</li>
+                <li>Reduce unnecessary energy consumption.</li>
+                <li>Support cleaner energy sources.</li>
+                <li>Avoid open burning of waste.</li>
+                <li>Protect trees and natural habitats.</li>
+                <li>Monitor local air quality information.</li>
+            </ul>
+        </section>
+
+        <section class="data-note">
+            <strong>Project data limitation:</strong>
+            AeroSense AI currently uses an air-quality dataset
+            from Beijing, China (2013–2017). This module provides
+            educational environmental information. It does not
+            directly measure plant health, wildlife exposure,
+            water quality or aquatic ecosystem conditions.
+            Additional datasets and sensors would be needed
+            for those measurements.
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

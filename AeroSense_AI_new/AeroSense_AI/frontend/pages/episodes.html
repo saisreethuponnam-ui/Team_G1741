@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pollution Episodes | AeroSense AI</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+
+        <aside class="sidebar">
+            <h2>AeroSense AI</h2>
+            <p>Air Quality Intelligence</p>
+
+            <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="stations.html">Stations</a>
+            <a href="episodes.html" class="active">Pollution Episodes</a>
+            <a href="evaluations.html">Model Evaluations</a>
+            <a href="../advisory.html">Health Advisory</a>
+            <a href="../environmental.html">Environmental Impact</a>
+            <a href="../alerts.html">Smart Alerts</a>
+        </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <h1>Pollution Episode Detection</h1>
+            <p>
+                Identify unusual pollution patterns using statistical
+                deviations between observed and expected pollution levels.
+            </p>
+
+            <!-- SUMMARY CARDS -->
+            <section class="stats-grid">
+
+                <div class="card">
+                    <h3>Total Episodes</h3>
+                    <h2 id="totalEpisodes">--</h2>
+                </div>
+
+                <div class="card">
+                    <h3>High Severity</h3>
+                    <h2 id="highEpisodes">--</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Moderate Severity</h3>
+                    <h2 id="moderateEpisodes">--</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Stations Monitored</h3>
+                    <h2 id="stationCount">--</h2>
+                </div>
+
+            </section>
+
+            <!-- FILTERS -->
+            <section class="card">
+                <h2>Filter Episodes</h2>
+
+                <label for="stationFilter">Monitoring Station</label>
+                <select id="stationFilter">
+                    <option value="all">All Stations</option>
+                </select>
+
+                <label for="severityFilter">Severity</label>
+                <select id="severityFilter">
+                    <option value="all">All Severities</option>
+                    <option value="High">High</option>
+                    <option value="Moderate">Moderate</option>
+                </select>
+
+                <button id="filterButton">Apply Filters</button>
+                <button id="resetButton">Reset</button>
+            </section>
+
+            <!-- CHARTS -->
+            <section class="card">
+                <h2>Episode Severity Distribution</h2>
+                <canvas id="severityChart"></canvas>
+            </section>
+
+            <section class="card">
+                <h2>Episodes by Monitoring Station</h2>
+                <canvas id="stationChart"></canvas>
+            </section>
+
+            <!-- EPISODE TABLE -->
+            <section class="card">
+                <h2>Detected Pollution Episodes</h2>
+
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Station</th>
+                                <th>Timestamp</th>
+                                <th>Severity</th>
+                                <th>Observed PM2.5</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="episodeTableBody">
+                            <tr>
+                                <td colspan="4">Loading episodes...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <button id="refreshButton">Refresh Data</button>
+            <p id="statusMessage"></p>
+
+            <p>
+                <small>
+                    Note: Detected episodes represent statistical anomalies.
+                    They are not independently verified real-world pollution events.
+                </small>
+            </p>
+
+        </main>
+    </div>
+
+    <script src="../js/episodes.js"></script>
+</body>
+</html>
