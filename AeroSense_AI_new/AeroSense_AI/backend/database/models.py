@@ -130,3 +130,39 @@ class PredictionEvaluation(Base):
             name="uq_prediction_evaluation"
         ),
     )
+# ============================================
+# POLLUTION ALERT MODEL
+# ============================================
+
+class PollutionAlert(Base):
+    __tablename__ = "pollution_alerts"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    station_id = Column(
+        Integer,
+        ForeignKey("stations.id"),
+        nullable=False
+    )
+
+    observed_at = Column(DateTime, nullable=False)
+    pm25 = Column(Float, nullable=False)
+    severity = Column(String(30), nullable=False)
+    message = Column(Text, nullable=True)
+
+    email_sent = Column(Integer, nullable=True, default=0)
+    sms_sent = Column(Integer, nullable=True, default=0)
+
+    created_at = Column(
+        DateTime,
+        server_default=func.now()
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "station_id",
+            "observed_at",
+            name="uq_pollution_alert_station_time"
+        ),
+    )
+

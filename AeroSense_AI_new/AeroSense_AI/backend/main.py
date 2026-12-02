@@ -1,4 +1,10 @@
 
+from backend.services.alert_service import save_pollution_alert
+from datetime import datetime
+from pydantic import BaseModel
+
+
+
 from contextlib import asynccontextmanager
 from math import sqrt
 
@@ -19,6 +25,7 @@ from backend.services.prediction_service import (
 from backend.services.evaluation_service import save_all_evaluations
 from backend.services.episode_service import detect_episodes
 from backend.services.forecast_service import forecast_station
+from backend.services.prediction_storage_service import save_forecast_prediction
 
 
 # --------------------------------------------------
@@ -239,48 +246,50 @@ def evaluation_summary(db: Session = Depends(get_db)):
     }
 
 
+
 # --------------------------------------------------
-# 11. GET EVALUATION FOR ONE STATION
+# SAVE MODEL METRICS TO MYSQL
 # --------------------------------------------------
 
-@app.get("/api/evaluations/{station_name}")
-def get_station_evaluation(
-    station_name: str,
-    db: Session = Depends(get_db)
-):
-    records = (
-        db.query(models.PredictionEvaluation)
-        .join(models.Station)
-        .filter(
-            models.Station.station_name == station_name
-        )
-        .order_by(
-            models.PredictionEvaluation.observed_at.desc()
-        )
-        .all()
-    )
+@app.post("/api/metrics/save")
+def save_model_metrics(db: Session = Depends(get_db)):
 
-    if not records:
-        raise HTTPException(
-            status_code=404,
-            detail="No evaluation records found for this station"
+    # Reuse the existing evaluation calculations
+    summary = evaluation_summary(db)
+
+    model_name = "Random Forest"
+    horizon = 0  # Historical evaluation, not a forecast horizon
+
+    metric = db.query(models.ModelMetric).filter(
+        models.ModelMetric.model_name == model_name,
+        models.ModelMetric.horizon == horizon
+    ).first()
+
+    if metric:
+        metric.mae = summary["mae"]
+        metric.rmse = summary["rmse"]
+        metric.r2 = summary["r2_score"]
+    else:
+        metric = models.ModelMetric(
+            model_name=model_name,
+            horizon=horizon,
+            mae=summary["mae"],
+            rmse=summary["rmse"],
+            r2=summary["r2_score"]
         )
+        db.add(metric)
+
+    db.commit()
+    db.refresh(metric)
 
     return {
-        "station": station_name,
-        "total_evaluations": len(records),
-        "results": [
-            {
-                "observed_at": record.observed_at.isoformat(),
-                "actual_pm25": record.actual_pm25,
-                "predicted_pm25": record.predicted_pm25,
-                "absolute_error": record.absolute_error,
-                "model_name": record.model_name
-            }
-            for record in records
-        ]
+        "message": "Model metrics saved successfully",
+        "model_name": metric.model_name,
+        "horizon": metric.horizon,
+        "mae": metric.mae,
+        "rmse": metric.rmse,
+        "r2": metric.r2
     }
-
 
 # --------------------------------------------------
 # 12. POLLUTION EPISODE DETECTION
@@ -510,7 +519,10 @@ def station_forecast(
         )
 
     try:
-        return forecast_station(station_name, horizon)
+        result = forecast_station(station_name, horizon)
+        database_result = save_forecast_prediction(result)
+        result["database"] = database_result
+        return result
 
     except ValueError as e:
         raise HTTPException(
@@ -542,9 +554,10 @@ def all_station_forecasts(horizon: int = 1):
 
     for station in get_stations():
         try:
-            results.append(
-                forecast_station(station, horizon)
-            )
+            result = forecast_station(station, horizon)
+            database_result = save_forecast_prediction(result)
+            result["database"] = database_result
+            results.append(result)
 
         except Exception as e:
             results.append({
@@ -557,3 +570,37 @@ def all_station_forecasts(horizon: int = 1):
         "forecast_horizon_hours": horizon,
         "results": results
     }
+# ==================================================
+# POLLUTION ALERT API
+# ==================================================
+
+class PollutionAlertRequest(BaseModel):
+    station_name: str
+    observed_at: datetime
+    pm25: float
+    severity: str
+    message: str
+
+
+@app.post("/api/alerts/save")
+def save_alert(
+    alert_data: PollutionAlertRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        result = save_pollution_alert(
+            db=db,
+            station_name=alert_data.station_name,
+            observed_at=alert_data.observed_at,
+            pm25=alert_data.pm25,
+            severity=alert_data.severity,
+            message=alert_data.message
+        )
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
