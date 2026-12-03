@@ -58,6 +58,15 @@ class Prediction(Base):
     upper_bound = Column(Float)
     created_at = Column(DateTime, server_default=func.now())
 
+    __table_args__ = (
+        UniqueConstraint(
+            "station_id",
+            "horizon",
+            "model_name",
+            "target_time",
+            name="uq_prediction_forecast"
+        ),
+    )
 
 class PollutionEpisode(Base):
     __tablename__ = "pollution_episodes"

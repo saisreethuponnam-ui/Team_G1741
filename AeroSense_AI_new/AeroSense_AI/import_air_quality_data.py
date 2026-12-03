@@ -7,7 +7,16 @@ from sqlalchemy import text
 from backend.database.connection import engine
 
 # Original dataset folder
-RAW_FOLDER = Path("AeroSense_AI/dataset/raw")
+# Original dataset folder
+# Dataset folder
+# Dataset folder
+PROJECT_ROOT = Path(__file__).resolve().parent
+RAW_FOLDER = PROJECT_ROOT / "AeroSense_AI" / "dataset" / "raw"
+
+# Number of records inserted per batch
+
+
+
 
 # Number of records inserted per batch
 BATCH_SIZE = 1000

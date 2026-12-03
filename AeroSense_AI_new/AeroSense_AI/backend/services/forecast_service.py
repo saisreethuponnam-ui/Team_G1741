@@ -62,7 +62,6 @@ def load_feature_module():
         )
 
     module = importlib.util.module_from_spec(spec)
-
     spec.loader.exec_module(module)
 
     return module
@@ -81,10 +80,7 @@ def load_forecast_model(horizon):
             f"Choose one of {SUPPORTED_HORIZONS}."
         )
 
-    model_path = (
-        MODEL_DIR
-        / f"aerosense_h{horizon}.joblib"
-    )
+    model_path = MODEL_DIR / f"aerosense_h{horizon}.joblib"
 
     if not model_path.exists():
         raise FileNotFoundError(
@@ -119,6 +115,7 @@ def load_forecast_model(horizon):
     return bundle
 
 
+
 # ==================================================
 # 5. LOAD RAW DATASET
 # ==================================================
@@ -149,12 +146,9 @@ def prepare_forecast_data(horizon):
         )
 
     bundle = load_forecast_model(horizon)
-
     raw = load_raw_dataset()
-
     feature_module = load_feature_module()
 
-    # Use the same feature engineering used during training
     features = feature_module.build_features(
         raw,
         fill_limit=bundle["fill_limit"]
@@ -162,7 +156,6 @@ def prepare_forecast_data(horizon):
 
     features = features.copy()
 
-    # Station encoding
     station_mapping = {
         station: index
         for index, station in enumerate(bundle["stations"])
@@ -172,13 +165,10 @@ def prepare_forecast_data(horizon):
         features["station"].map(station_mapping)
     )
 
-    # Calculate future target time
     target_time = (
-        features["origin"]
-        + pd.Timedelta(hours=horizon)
+        features["origin"] + pd.Timedelta(hours=horizon)
     )
 
-    # Time-based features
     features["hour_sin"] = np.sin(
         2 * np.pi * target_time.dt.hour / 24
     )
@@ -213,10 +203,8 @@ def forecast_station(station_name, horizon):
         )
 
     bundle = load_forecast_model(horizon)
-
     features = prepare_forecast_data(horizon)
 
-    # Check station availability
     station_data = features[
         features["station"] == station_name
     ].copy()
@@ -226,13 +214,13 @@ def forecast_station(station_name, horizon):
             f"Station not found: {station_name}"
         )
 
-    station_data = station_data.sort_values(
-        "origin"
-    )
+    station_data = station_data.sort_values("origin")
+
+    # Newest timestamp available for this station
+    latest_station_timestamp = station_data["origin"].max()
 
     feature_names = bundle["features"]
 
-    # Verify that all model features exist
     missing_features = [
         name for name in feature_names
         if name not in station_data.columns
@@ -243,7 +231,7 @@ def forecast_station(station_name, horizon):
             f"Missing model features: {missing_features}"
         )
 
-    # Select only rows with complete model inputs
+    # Select rows containing all required model features
     valid_data = station_data.dropna(
         subset=feature_names
     )
@@ -254,16 +242,24 @@ def forecast_station(station_name, horizon):
             f"for station: {station_name}"
         )
 
-    # Latest valid historical feature row
+    # Latest valid input row
     latest = valid_data.iloc[-1]
 
-    # Prepare model input in the exact training feature order
+    # Calculate age of selected forecast input
+    input_gap_hours = (
+        latest_station_timestamp - latest["origin"]
+    ).total_seconds() / 3600
+
+    forecast_status = (
+        "current" if input_gap_hours == 0
+        else "stale_inputs"
+    )
+
     input_data = pd.DataFrame(
         [latest[feature_names].to_dict()],
         columns=feature_names
     )
 
-    # Final validation
     if input_data.isnull().any().any():
         missing_values = input_data.columns[
             input_data.isnull().any()
@@ -279,12 +275,14 @@ def forecast_station(station_name, horizon):
         bundle["model"].predict(input_data)[0]
     )
 
-    # Return forecast result
     return {
         "station": station_name,
         "forecast_horizon_hours": horizon,
         "forecast_origin": latest["origin"].isoformat(),
         "target_time": latest["target_time"].isoformat(),
+        "latest_station_timestamp": latest_station_timestamp.isoformat(),
+        "input_gap_hours": round(input_gap_hours, 1),
+        "forecast_status": forecast_status,
         "forecast_pm25": round(prediction, 2),
         "pollutant": "PM2.5",
         "unit": "µg/m³",
@@ -304,9 +302,6 @@ def forecast_station(station_name, horizon):
 def clear_forecast_cache():
 
     prepare_forecast_data.cache_clear()
-
     load_raw_dataset.cache_clear()
-
     load_forecast_model.cache_clear()
-
     load_feature_module.cache_clear()
