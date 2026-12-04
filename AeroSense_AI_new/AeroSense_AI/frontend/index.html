@@ -27,6 +27,7 @@
             <a href="pages/stations.html">Stations</a>
             <a href="pages/episodes.html">Pollution Episodes</a>
             <a href="pages/evaluations.html">Model Evaluations</a>
+            <a href="pages/explainability.html">Model Explainability</a>
             <a href="advisory.html">Health Advisory</a>
             <a href="environmental.html">Environmental Impact</a>
             <a href="alerts.html">Smart Alerts</a>
@@ -86,10 +87,10 @@
             </div>
 
             <div class="card">
-                <h3>Model Evaluations</h3>
-                <h2 id="evaluationCount">0</h2>
-                <p>Stored evaluations</p>
-            </div>
+    <h3>Station Evaluations</h3>
+    <h2 id="evaluationCount">0</h2>
+    <p>Latest historical evaluation per station</p>
+</div>
 
             <div class="card">
                 <h3>Pollution Episodes</h3>
@@ -224,7 +225,12 @@
         <!-- MODEL PERFORMANCE -->
         <section class="panel">
 
-            <h2>Model Performance Metrics</h2>
+           <h2>Latest Historical Evaluation Summary</h2>
+
+<p>
+    Metrics are calculated from one latest historical evaluation
+    per station (12 stations), not the full model test dataset.
+</p>
 
             <div class="stats-grid">
 

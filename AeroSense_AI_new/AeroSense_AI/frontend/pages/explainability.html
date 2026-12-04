@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Explainability | AeroSense AI</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+
+        <h2>AeroSense AI</h2>
+        <p>Air Quality Intelligence</p>
+
+        <nav>
+            <a href="../index.html">Dashboard</a>
+            <a href="stations.html">Stations</a>
+            <a href="episodes.html">Pollution Episodes</a>
+            <a href="evaluations.html">Model Evaluations</a>
+            <a href="explainability.html" class="active">Model Explainability</a>
+            <a href="../advisory.html">Health Advisory</a>
+            <a href="../environmental.html">Environmental Impact</a>
+            <a href="../alerts.html">Smart Alerts</a>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <h1>Machine Learning Model Explainability</h1>
+
+        <p>
+            Understand how different air-quality and weather features
+            influence AeroSense AI predictions using SHAP analysis.
+        </p>
+
+        <!-- HORIZON SELECTION -->
+
+        <section class="card">
+
+            <h2>Forecast Configuration</h2>
+
+            <label for="horizonSelect">
+                Select Forecast Horizon
+            </label>
+
+            <select id="horizonSelect">
+                <option value="1">Next 1 Hour</option>
+                <option value="6">Next 6 Hours</option>
+                <option value="24">Next 24 Hours</option>
+            </select>
+
+            <button id="refreshButton">
+                Refresh Explainability
+            </button>
+
+        </section>
+
+
+        <!-- GLOBAL SHAP -->
+
+        <section class="card">
+
+            <h2>Global SHAP Analysis</h2>
+
+            <p>
+                Shows the average influence of each input feature
+                across the historical test predictions.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="globalShapChart"></canvas>
+            </div>
+
+            <h3>Global Feature Contributions</h3>
+
+            <div style="overflow-x:auto;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Mean Absolute SHAP</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="globalTableBody">
+                        <tr>
+                            <td colspan="2">Loading...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FEATURE IMPORTANCE -->
+
+        <section class="card">
+
+            <h2>Feature Importance Analysis</h2>
+
+            <p>
+                Shows how much model error increases when
+                groups of input features are disrupted.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="importanceChart"></canvas>
+            </div>
+
+            <div style="overflow-x:auto;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Feature Group</th>
+                            <th>MAE Increase</th>
+                            <th>Increase (%)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="importanceTableBody">
+                        <tr>
+                            <td colspan="3">Loading...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- LOCAL SHAP -->
+
+        <section class="card">
+
+            <h2>Local SHAP Explanation</h2>
+
+            <p>
+                Understand why the model made an individual
+                historical prediction.
+            </p>
+
+            <label for="caseSelect">
+                Select Historical Test Case
+            </label>
+
+            <select id="caseSelect">
+                <option value="">Loading cases...</option>
+            </select>
+
+            <label for="localStation">
+                Monitoring Station
+            </label>
+
+            <select id="localStation">
+                <option value="">Select a case first</option>
+            </select>
+
+            <button id="localButton">
+                Explain Selected Prediction
+            </button>
+
+            <div id="localDescription">
+                Select a historical case to view its explanation.
+            </div>
+
+            <div class="chart-container">
+                <canvas id="localShapChart"></canvas>
+            </div>
+
+            <div style="overflow-x:auto;">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Input Value</th>
+                            <th>SHAP Contribution</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="localTableBody">
+                        <tr>
+                            <td colspan="3">Select a test case.</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <section class="card">
+
+            <h2>Understanding SHAP Values</h2>
+
+            <p>
+                <strong>Positive SHAP:</strong>
+                Pushes the prediction higher.
+            </p>
+
+            <p>
+                <strong>Negative SHAP:</strong>
+                Pushes the prediction lower.
+            </p>
+
+            <p>
+                <strong>Global SHAP:</strong>
+                Shows average feature influence across predictions.
+            </p>
+
+            <p>
+                <strong>Local SHAP:</strong>
+                Explains individual historical predictions.
+            </p>
+
+            <p>
+                <small>
+                    Note: SHAP values describe model contributions.
+                    They do not establish that a feature causes
+                    a change in real-world pollution.
+                </small>
+            </p>
+
+        </section>
+
+
+        <p id="statusMessage">
+            Loading explainability data...
+        </p>
+
+        <footer>
+            <p>
+                AeroSense AI | Historical ML Model Explainability
+            </p>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../js/explainability.js"></script>
+
+</body>
+</html>

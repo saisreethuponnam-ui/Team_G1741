@@ -19,6 +19,16 @@ from backend.services.prediction_service import (
 from backend.services.evaluation_service import save_all_evaluations
 from backend.services.episode_service import detect_episodes
 from backend.services.forecast_service import forecast_station
+from backend.services.prediction_storage_service import save_forecast_prediction
+from backend.services.alert_service import save_pollution_alert
+from backend.services.explainability_service import (
+    get_global_explanation,
+    get_local_explanation,
+    get_feature_importance,
+    get_available_explanation_cases
+)
+from datetime import datetime
+from pydantic import BaseModel
 
 
 # --------------------------------------------------
@@ -237,6 +247,58 @@ def evaluation_summary(db: Session = Depends(get_db)):
             "evaluation per station, not the full test dataset."
         )
     }
+
+
+# --------------------------------------------------
+# SAVE HISTORICAL MODEL METRICS TO MYSQL
+# --------------------------------------------------
+
+@app.post("/api/metrics/save")
+def save_model_metrics(db: Session = Depends(get_db)):
+    try:
+        summary = evaluation_summary(db)
+
+        model_name = "Random Forest"
+        horizon = 0
+
+        metric = db.query(models.ModelMetric).filter(
+            models.ModelMetric.model_name == model_name,
+            models.ModelMetric.horizon == horizon
+        ).first()
+
+        if metric:
+            metric.mae = summary["mae"]
+            metric.rmse = summary["rmse"]
+            metric.r2 = summary["r2_score"]
+        else:
+            metric = models.ModelMetric(
+                model_name=model_name,
+                horizon=horizon,
+                mae=summary["mae"],
+                rmse=summary["rmse"],
+                r2=summary["r2_score"]
+            )
+            db.add(metric)
+
+        db.commit()
+        db.refresh(metric)
+
+        return {
+            "message": "Model metrics saved successfully",
+            "model_name": metric.model_name,
+            "horizon": metric.horizon,
+            "mae": metric.mae,
+            "rmse": metric.rmse,
+            "r2": metric.r2
+        }
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 # --------------------------------------------------
@@ -510,7 +572,10 @@ def station_forecast(
         )
 
     try:
-        return forecast_station(station_name, horizon)
+        result = forecast_station(station_name, horizon)
+        database_result = save_forecast_prediction(result)
+        result["database"] = database_result
+        return result
 
     except ValueError as e:
         raise HTTPException(
@@ -542,9 +607,10 @@ def all_station_forecasts(horizon: int = 1):
 
     for station in get_stations():
         try:
-            results.append(
-                forecast_station(station, horizon)
-            )
+            result = forecast_station(station, horizon)
+            database_result = save_forecast_prediction(result)
+            result["database"] = database_result
+            results.append(result)
 
         except Exception as e:
             results.append({
@@ -557,3 +623,104 @@ def all_station_forecasts(horizon: int = 1):
         "forecast_horizon_hours": horizon,
         "results": results
     }
+
+
+# --------------------------------------------------
+# POLLUTION ALERT API
+# --------------------------------------------------
+
+class PollutionAlertRequest(BaseModel):
+    station_name: str
+    observed_at: datetime
+    pm25: float
+    severity: str
+    message: str
+
+
+@app.post("/api/alerts/save")
+def save_alert(
+    alert_data: PollutionAlertRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        return save_pollution_alert(
+            db=db,
+            station_name=alert_data.station_name,
+            observed_at=alert_data.observed_at,
+            pm25=alert_data.pm25,
+            severity=alert_data.severity,
+            message=alert_data.message
+        )
+
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+    except Exception as error:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(error))
+
+
+# --------------------------------------------------
+# MODEL EXPLAINABILITY API
+# --------------------------------------------------
+
+def validate_explainability_horizon(horizon: int):
+    if horizon not in (1, 6, 24):
+        raise HTTPException(
+            status_code=400,
+            detail="Forecast horizon must be 1, 6, or 24 hours"
+        )
+
+
+@app.get("/api/explainability/global/{horizon}")
+def explainability_global(horizon: int):
+    validate_explainability_horizon(horizon)
+    try:
+        return get_global_explanation(horizon)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=str(error))
+
+
+@app.get("/api/explainability/local/{horizon}")
+def explainability_local(
+    horizon: int,
+    case: str = None,
+    station: str = None
+):
+    validate_explainability_horizon(horizon)
+    try:
+        return get_local_explanation(
+            horizon=horizon,
+            case=case,
+            station=station
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=str(error))
+
+
+@app.get("/api/explainability/importance/{horizon}")
+def explainability_importance(horizon: int):
+    validate_explainability_horizon(horizon)
+    try:
+        return get_feature_importance(horizon)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=str(error))
+
+
+@app.get("/api/explainability/cases/{horizon}")
+def explainability_cases(horizon: int):
+    validate_explainability_horizon(horizon)
+    try:
+        return get_available_explanation_cases(horizon)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=str(error))

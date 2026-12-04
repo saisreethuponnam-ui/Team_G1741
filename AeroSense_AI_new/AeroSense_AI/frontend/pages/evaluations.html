@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -18,23 +17,43 @@
             <p>Air Quality Intelligence</p>
 
             <nav>
-            <a href="../index.html">Dashboard</a>
-            <a href="stations.html">Stations</a>
-            <a href="episodes.html">Pollution Episodes</a>
-            <a href="evaluations.html" class="active">Model Evaluations</a>
-            <a href="../advisory.html">Health Advisory</a>
-            <a href="../environmental.html">Environmental Impact</a>
-            <a href="../alerts.html">Smart Alerts</a>
-        </nav>
+                <a href="../index.html">Dashboard</a>
+                <a href="stations.html">Stations</a>
+                <a href="episodes.html">Pollution Episodes</a>
+                <a href="evaluations.html" class="active">Model Evaluations</a>
+                <a href="../advisory.html">Health Advisory</a>
+                <a href="../environmental.html">Environmental Impact</a>
+                <a href="../alerts.html">Smart Alerts</a>
+            </nav>
         </aside>
 
         <main class="main-content">
 
             <h1>Machine Learning Model Evaluation</h1>
             <p>
-                Evaluate prediction performance using statistical
-                metrics and station-wise comparisons.
+                Examine prediction errors and historical model performance
+                using statistical evaluation metrics.
             </p>
+
+            <!-- EVALUATION SCOPE -->
+            <section class="card">
+                <h2>Evaluation Scope</h2>
+                <p>
+                    The summary metrics below are calculated from the latest
+                    stored historical prediction observation for each
+                    monitoring station.
+                </p>
+                <p>
+                    These values represent a 12-station observation summary.
+                    They are not the model's complete test-set performance.
+                </p>
+                <p>
+                    Dataset: Beijing Multi-Site Air Quality Dataset
+                    (March 2013 – February 2017).
+                    Predictions are based on historical data, not live
+                    sensor measurements.
+                </p>
+            </section>
 
             <!-- OVERALL METRICS -->
             <section class="stats-grid">
@@ -42,25 +61,25 @@
                 <div class="card">
                     <h3>Mean Absolute Error (MAE)</h3>
                     <h2 id="maeValue">--</h2>
-                    <p>µg/m³</p>
+                    <p>µg/m³ · Lower is better</p>
                 </div>
 
                 <div class="card">
                     <h3>Root Mean Squared Error (RMSE)</h3>
                     <h2 id="rmseValue">--</h2>
-                    <p>µg/m³</p>
+                    <p>µg/m³ · Lower is better</p>
                 </div>
 
                 <div class="card">
                     <h3>R² Score</h3>
                     <h2 id="r2Value">--</h2>
-                    <p>Model fit score</p>
+                    <p>Model fit score · Higher is generally better</p>
                 </div>
 
                 <div class="card">
                     <h3>Evaluated Stations</h3>
                     <h2 id="stationCount">--</h2>
-                    <p>Monitoring stations</p>
+                    <p>Stored station observations</p>
                 </div>
 
             </section>
@@ -69,16 +88,29 @@
             <section class="card">
                 <h2>Understanding Evaluation Metrics</h2>
 
-                <p><strong>MAE:</strong> Average absolute difference between actual and predicted values. Lower is better.</p>
+                <p>
+                    <strong>MAE:</strong> Average absolute difference
+                    between actual and predicted PM2.5 values.
+                    Lower values indicate smaller average errors.
+                </p>
 
-                <p><strong>RMSE:</strong> Measures prediction errors while giving larger errors more weight. Lower is better.</p>
+                <p>
+                    <strong>RMSE:</strong> Measures prediction errors
+                    while giving larger errors more weight.
+                    Lower values are better.
+                </p>
 
-                <p><strong>R² Score:</strong> Indicates how much variation in the observed values is explained by the model. Higher is generally better.</p>
+                <p>
+                    <strong>R² Score:</strong> Indicates how well the
+                    predictions explain variation in observed values.
+                    It can be negative; higher values generally indicate
+                    a better fit.
+                </p>
             </section>
 
-            <!-- STATION SELECTOR -->
+            <!-- STATION DETAILS -->
             <section class="card">
-                <h2>Station-wise Evaluation</h2>
+                <h2>Station-wise Prediction Details</h2>
 
                 <label for="stationSelect">Select Monitoring Station</label>
 
@@ -87,46 +119,78 @@
                 </select>
 
                 <div class="stats-grid">
+
                     <div class="card">
-                        <h3>Station MAE</h3>
+                        <h3>Actual PM2.5</h3>
                         <h2 id="stationMAE">--</h2>
+                        <p>µg/m³</p>
                     </div>
 
                     <div class="card">
-                        <h3>Station RMSE</h3>
+                        <h3>Predicted PM2.5</h3>
                         <h2 id="stationRMSE">--</h2>
+                        <p>µg/m³</p>
                     </div>
 
                     <div class="card">
-                        <h3>Station R²</h3>
+                        <h3>Absolute Error</h3>
                         <h2 id="stationR2">--</h2>
+                        <p>µg/m³</p>
                     </div>
+
                 </div>
+
+                <p>
+                    <strong>Observation time:</strong>
+                    <span id="stationObservedAt">--</span>
+                </p>
+
+                <p>
+                    <strong>Model:</strong>
+                    <span id="stationModelName">--</span>
+                </p>
             </section>
 
-            <!-- CHARTS -->
+            <!-- METRIC CHARTS -->
             <section class="card">
-                <h2>Evaluation Metrics Comparison</h2>
+                <h2>Prediction Error Metrics</h2>
+                <p>MAE and RMSE are measured in µg/m³.</p>
                 <canvas id="metricsChart"></canvas>
             </section>
 
             <section class="card">
+                <h2>R² Model Fit Score</h2>
+                <p>
+                    R² is dimensionless and is displayed separately
+                    from the error metrics.
+                </p>
+                <canvas id="r2Chart"></canvas>
+            </section>
+
+            <!-- EVALUATION HISTORY -->
+            <section class="card">
                 <h2>Prediction Evaluation History</h2>
+
+                <p>
+                    Each row represents a stored historical prediction
+                    observation, not an aggregate station-level metric.
+                </p>
 
                 <div style="overflow-x:auto;">
                     <table>
                         <thead>
                             <tr>
                                 <th>Station</th>
-                                <th>MAE</th>
-                                <th>RMSE</th>
-                                <th>R² Score</th>
+                                <th>Actual PM2.5 (µg/m³)</th>
+                                <th>Predicted PM2.5 (µg/m³)</th>
+                                <th>Absolute Error (µg/m³)</th>
+                                <th>Observation Time</th>
                             </tr>
                         </thead>
 
                         <tbody id="evaluationTableBody">
                             <tr>
-                                <td colspan="4">Loading evaluation records...</td>
+                                <td colspan="5">Loading evaluation records...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -139,9 +203,11 @@
 
             <p>
                 <small>
-                    Note: Overall evaluation metrics and station-wise
-                    evaluation results may use different evaluation
-                    records. Interpret them according to their evaluation scope.
+                    Important: These evaluations use historical Beijing
+                    air-quality observations from 2013–2017. They do not
+                    represent live sensor readings or real-time monitoring.
+                    The 12-observation summary should not be interpreted
+                    as the complete ML test-set performance.
                 </small>
             </p>
 

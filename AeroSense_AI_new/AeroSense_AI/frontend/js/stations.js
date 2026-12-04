@@ -242,22 +242,35 @@ function clearHistory() {
 // ------------------------------
 
 function updateEvaluation(data) {
-    const metrics = data.metrics || data;
+    const results = data.results || [];
+    const evaluation = results[0];
 
-    document.getElementById("stationMAE").textContent =
-        formatNumber(metrics.mae ?? metrics.MAE);
+    if (!evaluation) {
+        clearEvaluation();
+        return;
+    }
 
-    document.getElementById("stationRMSE").textContent =
-        formatNumber(metrics.rmse ?? metrics.RMSE);
+    document.getElementById("evaluationActual").textContent =
+        formatNumber(evaluation.actual_pm25);
 
-    document.getElementById("stationR2").textContent =
-        formatNumber(metrics.r2 ?? metrics.r2_score ?? metrics.R2);
+    document.getElementById("evaluationPredicted").textContent =
+        formatNumber(evaluation.predicted_pm25);
+
+    document.getElementById("evaluationError").textContent =
+        formatNumber(evaluation.absolute_error);
+
+    document.getElementById("evaluationTime").textContent =
+        formatDate(evaluation.observed_at);
+
+    document.getElementById("evaluationModel").textContent =
+        evaluation.model_name || "--";
 }
-
 function clearEvaluation() {
-    document.getElementById("stationMAE").textContent = "--";
-    document.getElementById("stationRMSE").textContent = "--";
-    document.getElementById("stationR2").textContent = "--";
+    document.getElementById("evaluationActual").textContent = "--";
+    document.getElementById("evaluationPredicted").textContent = "--";
+    document.getElementById("evaluationError").textContent = "--";
+    document.getElementById("evaluationTime").textContent = "--";
+    document.getElementById("evaluationModel").textContent = "--";
 }
 
 // ------------------------------

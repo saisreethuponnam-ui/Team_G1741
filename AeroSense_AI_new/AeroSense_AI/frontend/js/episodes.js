@@ -2,9 +2,12 @@
 const API_BASE = "http://127.0.0.1:8000/api";
 
 let allEpisodes = [];
+let filteredEpisodes = [];
+let currentPage = 1;
+const episodesPerPage = 50;
+
 let severityChart = null;
 let stationChart = null;
-
 document.addEventListener("DOMContentLoaded", () => {
     loadEpisodeData();
 
@@ -17,6 +20,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("refreshButton").addEventListener("click", loadEpisodeData);
+    // Pagination button events
+document.getElementById("prevPageButton").addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderTable(filteredEpisodes);
+    }
+});
+
+document.getElementById("nextPageButton").addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredEpisodes.length / episodesPerPage);
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderTable(filteredEpisodes);
+    }
+});
 });
 
 // ----------------------------------
@@ -112,14 +131,14 @@ function getTimestamp(episode) {
 }
 
 function getPollutionValue(episode) {
-    return episode.actual_pm25 ??
+    return episode.observed_pm25 ??
+           episode.actual_pm25 ??
            episode.pm25 ??
            episode.observed_value ??
            episode.pollution_value ??
            episode.value ??
            null;
 }
-
 // ----------------------------------
 // SUMMARY CARDS
 // ----------------------------------
@@ -209,29 +228,58 @@ function applyFilters() {
 // ----------------------------------
 
 function renderEpisodes(episodes) {
-    renderTable(episodes);
-    renderSeverityChart(episodes);
-    renderStationChart(episodes);
+    filteredEpisodes = episodes;
+    currentPage = 1;
+
+    renderTable(filteredEpisodes);
+    renderSeverityChart(filteredEpisodes);
+    renderStationChart(filteredEpisodes);
 }
 
 function renderTable(episodes) {
     const tbody = document.getElementById("episodeTableBody");
+    const pageInfo = document.getElementById("pageInfo");
+    const prevButton = document.getElementById("prevPageButton");
+    const nextButton = document.getElementById("nextPageButton");
+
     tbody.innerHTML = "";
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(episodes.length / episodesPerPage)
+    );
+
+    if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
 
     if (episodes.length === 0) {
         tbody.innerHTML =
-            '<tr><td colspan="4">No matching pollution episodes found.</td></tr>';
+            '<tr><td colspan="8">No matching pollution episodes found.</td></tr>';
+
+        pageInfo.textContent = "Page 1 of 1";
+        prevButton.disabled = true;
+        nextButton.disabled = true;
         return;
     }
 
-    episodes.slice(0, 200).forEach(episode => {
+    const startIndex = (currentPage - 1) * episodesPerPage;
+    const endIndex = startIndex + episodesPerPage;
+
+    const currentEpisodes = episodes.slice(startIndex, endIndex);
+
+    currentEpisodes.forEach(episode => {
         const row = document.createElement("tr");
 
         const values = [
             getStationName(episode),
-            formatDate(getTimestamp(episode)),
+            formatDate(episode.start_time || getTimestamp(episode)),
+            formatDate(episode.end_time),
+            episode.episode_type || "N/A",
             getSeverity(episode),
-            formatNumber(getPollutionValue(episode))
+            formatNumber(episode.observed_pm25),
+            formatNumber(episode.predicted_pm25),
+            formatNumber(episode.residual)
         ];
 
         values.forEach(value => {
@@ -242,6 +290,12 @@ function renderTable(episodes) {
 
         tbody.appendChild(row);
     });
+
+    pageInfo.textContent =
+        `Page ${currentPage} of ${totalPages} (${episodes.length} episodes)`;
+
+    prevButton.disabled = currentPage === 1;
+    nextButton.disabled = currentPage === totalPages;
 }
 
 // ----------------------------------

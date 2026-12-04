@@ -86,70 +86,72 @@ function formatDate(value) {
 
 async function loadDashboard() {
 
-    try {
+    const requests = await Promise.allSettled([
+        fetchAPI("/stations"),
+        fetchAPI("/evaluations"),
+        fetchAPI("/evaluations/summary"),
+        fetchAPI("/episodes/summary")
+    ]);
 
-        const [
-            stationData,
-            evaluationData,
-            metricsData,
-            episodeData
-        ] = await Promise.all([
+    // Monitoring stations
+    if (requests[0].status === "fulfilled") {
 
-            fetchAPI("/stations"),
-            fetchAPI("/evaluations"),
-            fetchAPI("/evaluations/summary"),
-            fetchAPI("/episodes/summary")
-
-        ]);
-
-
-        // Monitoring stations
+        const stationData = requests[0].value;
 
         const stations = Array.isArray(stationData)
             ? stationData
             : stationData.stations || [];
-
 
         setText(
             "stationCount",
             stationData.total_stations ?? stations.length
         );
 
-
         populateStations(stations);
 
+    } else {
+        console.error("Station loading failed:", requests[0].reason);
+    }
 
-        // Evaluation count
+
+    // Evaluation count
+    if (requests[1].status === "fulfilled") {
+
+        const evaluationData = requests[1].value;
 
         const evaluationCount =
-
             evaluationData.total_evaluations ??
             evaluationData.results?.length ??
             evaluationData.length ??
             0;
 
-
         setText("evaluationCount", evaluationCount);
 
-
-        // Model evaluation metrics
-
-        updateEvaluationMetrics(metricsData);
-
-
-        // Pollution episode information
-
-        updateEpisodeSummary(episodeData);
+    } else {
+        console.error("Evaluation loading failed:", requests[1].reason);
+    }
 
 
-    } catch (error) {
+    // Model evaluation metrics
+    if (requests[2].status === "fulfilled") {
 
-        console.error("Dashboard loading error:", error);
+        updateEvaluationMetrics(requests[2].value);
 
+    } else {
+        console.error("Metrics loading failed:", requests[2].reason);
+    }
+
+
+    // Pollution episode information
+    if (requests[3].status === "fulfilled") {
+
+        updateEpisodeSummary(requests[3].value);
+
+    } else {
+        console.error("Episode summary loading failed:", requests[3].reason);
     }
 
 }
-
 
 // ============================================
 // STATION DROPDOWN

@@ -230,6 +230,8 @@ def forecast_station(station_name, horizon):
         "origin"
     )
 
+    latest_station_timestamp = station_data["origin"].max()
+
     feature_names = bundle["features"]
 
     # Verify that all model features exist
@@ -256,6 +258,17 @@ def forecast_station(station_name, horizon):
 
     # Latest valid historical feature row
     latest = valid_data.iloc[-1]
+
+    # Measure how old the selected input is compared with
+    # the latest observation available for this station.
+    input_gap_hours = (
+        latest_station_timestamp - latest["origin"]
+    ).total_seconds() / 3600
+
+    forecast_status = (
+        "latest_available" if input_gap_hours == 0
+        else "stale_inputs"
+    )
 
     # Prepare model input in the exact training feature order
     input_data = pd.DataFrame(
@@ -285,6 +298,9 @@ def forecast_station(station_name, horizon):
         "forecast_horizon_hours": horizon,
         "forecast_origin": latest["origin"].isoformat(),
         "target_time": latest["target_time"].isoformat(),
+        "latest_station_timestamp": latest_station_timestamp.isoformat(),
+        "input_gap_hours": round(input_gap_hours, 1),
+        "forecast_status": forecast_status,
         "forecast_pm25": round(prediction, 2),
         "pollutant": "PM2.5",
         "unit": "µg/m³",

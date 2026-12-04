@@ -76,12 +76,28 @@
             </section>
 
             <section class="card">
-                <h2>Station-wise Evaluation</h2>
-                <p>MAE: <strong id="stationMAE">--</strong></p>
-                <p>RMSE: <strong id="stationRMSE">--</strong></p>
-                <p>R² Score: <strong id="stationR2">--</strong></p>
-            </section>
+                <h2>Latest Stored Evaluation</h2>
 
+                <p>Actual PM2.5:
+                <strong id="evaluationActual">--</strong> µg/m³
+                </p>
+
+                <p>Predicted PM2.5:
+                <strong id="evaluationPredicted">--</strong> µg/m³
+                </p>
+
+                <p>Absolute Error:
+                <strong id="evaluationError">--</strong> µg/m³
+                </p>
+
+                <p>Observation Time:
+                <strong id="evaluationTime">--</strong>
+                </p>
+
+                <p>Model:
+                 <strong id="evaluationModel">--</strong>
+                </p>
+            </section>
             <section class="card">
                 <h2>Recent Pollution Episodes</h2>
                 <div id="episodeList">Loading episodes...</div>
