@@ -282,7 +282,7 @@ function updateEpisodes(data) {
 
     let episodes = Array.isArray(data)
         ? data
-        : (data.episodes || data.records || []);
+        : (data.episodes || data.records || data.results || []);
 
     container.innerHTML = "";
 
@@ -307,6 +307,7 @@ function updateEpisodes(data) {
             episode.actual_pm25 ??
             episode.pm25 ??
             episode.observed_value ??
+            episode.observed_pm25 ??
             "N/A";
 
         item.style.padding = "12px";

@@ -498,22 +498,6 @@ def all_predictions():
 
 
 # --------------------------------------------------
-# 17. GET HISTORICAL PREDICTION FOR ONE STATION
-# --------------------------------------------------
-
-@app.get("/api/predictions/{station_name}")
-def station_prediction(station_name: str):
-    try:
-        return predict_station(station_name)
-
-    except ValueError as e:
-        raise HTTPException(
-            status_code=404,
-            detail=str(e)
-        )
-
-
-# --------------------------------------------------
 # 18. GET MULTIPLE HISTORICAL PREDICTIONS FOR ONE STATION
 # --------------------------------------------------
 
@@ -546,6 +530,22 @@ def station_prediction_history(
     except Exception as e:
         raise HTTPException(
             status_code=500,
+            detail=str(e)
+        )
+
+
+# --------------------------------------------------
+# 17. GET HISTORICAL PREDICTION FOR ONE STATION
+# --------------------------------------------------
+
+@app.get("/api/predictions/{station_name}")
+def station_prediction(station_name: str):
+    try:
+        return predict_station(station_name)
+
+    except ValueError as e:
+        raise HTTPException(
+            status_code=404,
             detail=str(e)
         )
 
@@ -661,6 +661,59 @@ def save_alert(
 
 
 # --------------------------------------------------
+
+@app.get("/api/alerts")
+def get_saved_alerts(
+    station_name: str = None,
+    db: Session = Depends(get_db)
+):
+    try:
+        query = (
+            db.query(models.PollutionAlert, models.Station.station_name)
+            .join(
+                models.Station,
+                models.PollutionAlert.station_id == models.Station.id
+            )
+        )
+
+        if station_name:
+            query = query.filter(
+                models.Station.station_name == station_name
+            )
+
+        records = query.order_by(
+            models.PollutionAlert.observed_at.desc()
+        ).all()
+
+        results = []
+
+        for alert, station in records:
+            results.append({
+                "id": alert.id,
+                "station": station,
+                "observed_at": alert.observed_at.isoformat(),
+                "pm25": alert.pm25,
+                "severity": alert.severity,
+                "message": alert.message,
+                "email_sent": alert.email_sent,
+                "sms_sent": alert.sms_sent,
+                "created_at": (
+                    alert.created_at.isoformat()
+                    if alert.created_at else None
+                )
+            })
+
+        return {
+            "total_alerts": len(results),
+            "results": results
+        }
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to retrieve saved alerts: {str(error)}"
+        )
+
 # MODEL EXPLAINABILITY API
 # --------------------------------------------------
 

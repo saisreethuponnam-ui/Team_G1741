@@ -1,19 +1,10 @@
-
-const API_BASE = "http://127.0.0.1:8000/api";
+﻿const API_BASE = "http://127.0.0.1:8000/api";
 
 const advisoryData = {
-    human: {
-        Low: "Air quality is relatively good. Continue normal outdoor activities.",
-        Moderate: "Sensitive individuals should consider reducing prolonged outdoor activity.",
-        High: "Consider limiting prolonged outdoor activity. Keep windows closed when pollution is high.",
-        Severe: "Avoid prolonged outdoor exertion. Follow local public-health guidance."
-    },
-    animals: {
-        Low: "Continue normal pet activities while providing fresh water.",
-        Moderate: "Watch for unusual coughing or discomfort, especially in sensitive pets.",
-        High: "Consider shorter outdoor walks for pets. Keep birds and other sensitive animals away from polluted outdoor air.",
-        Severe: "Keep pets indoors where practical and seek veterinary advice if they show unusual symptoms."
-    }
+    Low: "Air quality is relatively good. Continue normal outdoor activities.",
+    Moderate: "Sensitive individuals should consider reducing prolonged outdoor activity.",
+    High: "Consider limiting prolonged outdoor activity. Keep windows closed when pollution is high.",
+    Severe: "Avoid prolonged outdoor exertion. Follow local public-health guidance."
 };
 
 function getLevel(value) {
@@ -23,17 +14,15 @@ function getLevel(value) {
     return "Severe";
 }
 
-function showAdvisory(type, level, value) {
-    const target = document.getElementById(
-        type === "human" ? "humanAdvisory" : "animalAdvisory"
-    );
+function showAdvisory(level, value) {
+    const target = document.getElementById("humanAdvisory");
 
     if (!target) return;
 
     target.innerHTML = `
         <h3>${level} Pollution Level</h3>
-        <p>${advisoryData[type][level]}</p>
-        <small>Latest PM2.5 reading: ${value}</small>
+        <p>${advisoryData[level]}</p>
+        <small>Latest PM2.5 reading: ${value} µg/m³</small>
     `;
 }
 
@@ -46,7 +35,9 @@ async function loadAdvisory() {
         if (!response.ok) throw new Error("Could not load stations");
 
         const result = await response.json();
-        const stations = Array.isArray(result) ? result : result.stations || [];
+        const stations = Array.isArray(result)
+            ? result
+            : result.stations || [];
 
         stationSelect.innerHTML = stations.map(station => {
             const name = typeof station === "string"
@@ -73,7 +64,9 @@ async function updateAdvisory() {
             `${API_BASE}/predictions/history/${encodeURIComponent(station)}?limit=1`
         );
 
-        if (!response.ok) throw new Error("Could not load pollution data");
+        if (!response.ok) {
+            throw new Error("Could not load pollution data");
+        }
 
         const result = await response.json();
         const records = result.records || result.results || result;
@@ -93,8 +86,7 @@ async function updateAdvisory() {
 
         const level = getLevel(value);
 
-        showAdvisory("human", level, value);
-        showAdvisory("animals", level, value);
+        showAdvisory(level, value);
 
         if (status) {
             status.textContent = `Advisory updated for ${station}`;

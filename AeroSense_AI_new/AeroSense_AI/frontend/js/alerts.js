@@ -55,6 +55,52 @@ async function fetchAPI(endpoint) {
 }
 
 // ============================================
+// ============================================
+// SAVE LATEST HIGH / SEVERE POLLUTION ALERT
+// ============================================
+
+async function saveLatestPollutionAlert(station, records) {
+    const latest = records[records.length - 1];
+
+    const value = Number(
+        latest.actual_pm25 ??
+        latest.pm25 ??
+        latest.value
+    );
+
+    const classification = classifyPollution(value);
+
+    // Save only High and Severe readings.
+    if (!["High", "Severe"].includes(classification.level)) {
+        return null;
+    }
+
+    const observedAt = latest.observed_at || latest.timestamp;
+
+    if (!observedAt) {
+        throw new Error("Reading timestamp is unavailable.");
+    }
+
+    const response = await fetch(`${API_BASE}/alerts/save`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            station_name: station,
+            observed_at: observedAt,
+            pm25: value,
+            severity: classification.level,
+            message: classification.message
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error(`Unable to save alert: HTTP ${response.status}`);
+    }
+
+    return await response.json();
+}
 // GET STATION NAME
 // ============================================
 
@@ -133,9 +179,27 @@ async function loadAlerts() {
 
         displayCurrentAlert(station, records);
         displayAlertHistory(records);
+        let saveResult = null;
 
-        status.textContent =
-            `Alerts updated successfully for ${station}.`;
+        try {
+            saveResult = await saveLatestPollutionAlert(station, records);
+        } catch (saveError) {
+            console.error("Alert saving failed:", saveError);
+        }
+
+        await loadSavedAlerts(station);
+
+        if (saveResult && saveResult.saved) {
+            status.textContent =
+                `New ${saveResult.severity} alert saved for ${station}.`;
+        } else if (saveResult && !saveResult.saved) {
+            status.textContent =
+                `Alert already recorded for ${station}.`;
+        } else {
+            status.textContent =
+                `Alerts updated successfully for ${station}.`;
+        }
+
 
     } catch (error) {
         status.textContent = "Unable to load alerts: " + error.message;
@@ -149,6 +213,76 @@ async function loadAlerts() {
 }
 
 // ============================================
+// ============================================
+// LOAD SAVED ALERTS FROM MYSQL
+// ============================================
+
+async function loadSavedAlerts(station) {
+    const tableBody = document.getElementById("savedAlertsTableBody");
+
+    try {
+        const result = await fetchAPI(
+            `/alerts?station_name=${encodeURIComponent(station)}`
+        );
+
+        const alerts = result.results || [];
+
+        tableBody.innerHTML = "";
+
+        if (alerts.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+
+            cell.colSpan = 6;
+            cell.textContent = "No saved pollution alerts for this station.";
+
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+            return;
+        }
+
+        alerts.forEach(alert => {
+            const row = document.createElement("tr");
+
+            const emailStatus = Number(alert.email_sent) === 1
+                ? "Sent"
+                : "Not sent (not configured)";
+
+            const smsStatus = Number(alert.sms_sent) === 1
+                ? "Sent"
+                : "Not sent (not configured)";
+
+            const values = [
+                alert.observed_at || "Not available",
+                alert.station || "Not available",
+                Number(alert.pm25).toFixed(2),
+                alert.severity || "Not available",
+                emailStatus,
+                smsStatus
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = String(value);
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        });
+
+    } catch (error) {
+        tableBody.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.textContent = "Unable to retrieve saved alerts: " + error.message;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+    }
+}
 // DISPLAY CURRENT ALERT
 // ============================================
 

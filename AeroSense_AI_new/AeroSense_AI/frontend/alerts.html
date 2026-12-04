@@ -159,19 +159,19 @@
         <section class="alert-grid">
 
             <div class="alert-card">
-                <h3>📊 Latest PM2.5</h3>
+                <h3>Latest PM2.5</h3>
                 <div class="alert-number" id="pmValue">--</div>
                 <p>Latest recorded reading</p>
             </div>
 
             <div class="alert-card">
-                <h3>🚦 Pollution Level</h3>
+                <h3>Pollution Level</h3>
                 <div class="alert-number" id="pollutionLevel">--</div>
                 <p>Demonstration category</p>
             </div>
 
             <div class="alert-card">
-                <h3>📍 Selected Station</h3>
+                <h3>Selected Station</h3>
                 <div class="alert-number" id="stationName">--</div>
                 <p>Currently monitored station</p>
             </div>
@@ -179,7 +179,7 @@
         </section>
 
         <section class="current-alert">
-            <h2>🔔 Current Pollution Alert</h2>
+            <h2>Current Pollution Alert</h2>
 
             <div class="alert-result" id="alertResult">
                 <p>Waiting for monitoring data...</p>
@@ -187,7 +187,7 @@
         </section>
 
         <section class="alert-history">
-            <h2>📋 Recent Reading History</h2>
+            <h2>Recent Reading History</h2>
 
             <table>
                 <thead>
@@ -206,7 +206,33 @@
             </table>
         </section>
 
-        <section class="data-note">
+        <section class="alert-history">
+    <h2>Saved Pollution Alerts</h2>
+    <p>
+        Alerts recorded in the AeroSense AI database.
+        Email and SMS delivery are not configured.
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Station</th>
+                <th>PM2.5</th>
+                <th>Severity</th>
+                <th>Email Status</th>
+                <th>SMS Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="savedAlertsTableBody">
+            <tr>
+                <td colspan="6">Loading saved alerts...</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+<section class="data-note">
             <strong>Note:</strong>
             These are demonstration alerts based on recorded PM2.5
             readings, not official AQI classifications or emergency
