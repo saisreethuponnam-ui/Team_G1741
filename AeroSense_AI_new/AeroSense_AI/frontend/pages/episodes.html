@@ -36,6 +36,13 @@
                 deviations between observed and expected pollution levels.
             </p>
 
+
+            <p>
+            <strong>Dataset:</strong> Beijing Multi-Site Air Quality Dataset
+                (March 2013 – February 2017).
+                These results are based on historical observations, not live sensor data.
+            </p>
+
             <!-- SUMMARY CARDS -->
             <section class="stats-grid">
 
@@ -93,42 +100,51 @@
             </section>
 
             <!-- EPISODE TABLE -->
-            <section class="card">
-                <h2>Detected Pollution Episodes</h2>
+            <!-- EPISODE TABLE -->
+<section class="card">
+    <h2>Detected Pollution Episodes</h2>
 
-                <div style="overflow-x:auto;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Station</th>
-                                <th>Timestamp</th>
-                                <th>Severity</th>
-                                <th>Observed PM2.5</th>
-                            </tr>
-                        </thead>
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Station</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Episode Type</th>
+                    <th>Severity</th>
+                    <th>Observed PM2.5 (µg/m³)</th>
+                    <th>Predicted PM2.5 (µg/m³)</th>
+                    <th>Residual</th>
+                </tr>
+            </thead>
+            <tbody id="episodeTableBody">
+            </tbody>
+        </table>
+    </div>
 
-                        <tbody id="episodeTableBody">
-                            <tr>
-                                <td colspan="4">Loading episodes...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+    <!-- PAGINATION CONTROLS -->
+    <div class="pagination">
+        <button id="prevPageButton" disabled>Previous</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button id="nextPageButton" disabled>Next</button>
+    </div>
 
-            <button id="refreshButton">Refresh Data</button>
-            <p id="statusMessage"></p>
+    <button id="refreshButton">Refresh Data</button>
 
-            <p>
-                <small>
-                    Note: Detected episodes represent statistical anomalies.
-                    They are not independently verified real-world pollution events.
-                </small>
-            </p>
+    <p id="statusMessage"></p>
+
+    <p>
+        <small>
+            Note: Detected episodes represent statistical anomalies.
+            They are not independently verified real-world pollution events.
+        </small>
+    </p>
+</section>
 
         </main>
     </div>
 
-    <script src="../js/episodes.js"></script>
+    <script src="../js/episodes.js?v=3"></script>
 </body>
 </html>

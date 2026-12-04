@@ -1,10 +1,9 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AeroSense AI | Environmental Impact</title>
+    <title>AeroSense AI | Environmental Pollution Context</title>
 
     <link rel="stylesheet" href="css/style.css">
 
@@ -25,21 +24,24 @@
         }
 
         .environment-icon {
-            font-size: 38px;
+            font-size: 34px;
             margin-bottom: 12px;
         }
 
-        .environment-card h2 {
+        .environment-card h2,
+        .environment-banner h2 {
             color: #176b87;
             margin-bottom: 12px;
         }
 
-        .environment-card p {
+        .environment-card p,
+        .environment-banner p {
             color: #526575;
             line-height: 1.7;
         }
 
-        .environment-card ul {
+        .environment-card ul,
+        .environment-banner ul {
             padding-left: 20px;
             margin-top: 14px;
             line-height: 1.9;
@@ -53,16 +55,6 @@
             margin-top: 22px;
         }
 
-        .environment-banner h2 {
-            color: #176b87;
-            margin-bottom: 12px;
-        }
-
-        .environment-banner p {
-            line-height: 1.7;
-            color: #405465;
-        }
-
         .data-note {
             background: #fff8e8;
             border-left: 4px solid #e4aa36;
@@ -73,8 +65,44 @@
             color: #66501e;
         }
 
+        .pollutant-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .pollutant-item {
+            background: #f3f8fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .pollutant-item strong {
+            display: block;
+            color: #176b87;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .pollutant-item span {
+            color: #526575;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
         @media(max-width: 800px) {
             .environment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pollutant-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 450px) {
+            .pollutant-list {
                 grid-template-columns: 1fr;
             }
         }
@@ -102,128 +130,200 @@
     <main class="main-content">
 
         <header>
-            <h1>Environmental Impact Awareness</h1>
+            <h1>Environmental Pollution Context</h1>
             <p>
-                Explore how air pollution can affect plants,
-                wildlife, water ecosystems and the environment.
+                Understand the potential environmental relevance
+                of pollutants monitored by AeroSense AI and the
+                importance of assessing unusual pollution patterns.
             </p>
         </header>
 
         <section class="environment-banner">
-            <h2>🌍 Why Environmental Awareness Matters</h2>
+            <h2>Why Environmental Pollution Monitoring Matters</h2>
             <p>
-                Air pollution affects more than human health.
-                Certain pollutants can influence vegetation,
-                wildlife, soil, water bodies and ecosystems.
-                Understanding these impacts helps communities
-                make informed environmental decisions.
+                Air pollutants can affect environmental systems in
+                different ways. Monitoring pollutant concentrations
+                and identifying unusual historical patterns can
+                support environmental assessment and help officers
+                identify periods that may require further investigation.
             </p>
+        </section>
+
+        <section class="environment-card" style="margin-top:22px;">
+            <h2>Pollutants Monitored by AeroSense AI</h2>
+            <p>
+                The Beijing Multi-Site dataset contains observations
+                for six major air pollutants. Their environmental
+                relevance differs, and concentration measurements
+                alone do not establish ecological damage.
+            </p>
+
+            <div class="pollutant-list">
+                <div class="pollutant-item">
+                    <strong>PM2.5</strong>
+                    <span>Fine particulate matter that can travel through the atmosphere and deposit on environmental surfaces.</span>
+                </div>
+
+                <div class="pollutant-item">
+                    <strong>PM10</strong>
+                    <span>Coarser particulate matter that can settle on soil, vegetation and other surfaces.</span>
+                </div>
+
+                <div class="pollutant-item">
+                    <strong>SO₂</strong>
+                    <span>Sulfur dioxide, which can contribute to acid deposition and affect vegetation.</span>
+                </div>
+
+                <div class="pollutant-item">
+                    <strong>NO₂</strong>
+                    <span>Nitrogen dioxide, which contributes to atmospheric reactions and can contribute to acid deposition.</span>
+                </div>
+
+                <div class="pollutant-item">
+                    <strong>CO</strong>
+                    <span>Carbon monoxide, a pollutant associated with incomplete combustion and combustion-related emissions.</span>
+                </div>
+
+                <div class="pollutant-item">
+                    <strong>O₃</strong>
+                    <span>Ground-level ozone, which can damage plant tissues and affect vegetation.</span>
+                </div>
+            </div>
         </section>
 
         <section class="environment-grid">
 
             <div class="environment-card">
                 <div class="environment-icon">🌱</div>
-
-                <h2>Impact on Plants</h2>
+                <h2>Vegetation and Plants</h2>
 
                 <p>
-                    Air pollutants such as ground-level ozone
-                    and sulfur dioxide can affect plant growth
-                    and vegetation.
+                    Certain air pollutants can affect plant health
+                    and vegetation. Ground-level ozone and sulfur
+                    dioxide are particularly relevant to plant
+                    exposure.
                 </p>
 
                 <ul>
-                    <li>Damage to leaves and plant tissues</li>
-                    <li>Reduced photosynthesis in some plants</li>
-                    <li>Changes in crop growth and productivity</li>
-                    <li>Stress on forests and vegetation</li>
+                    <li>Ozone can damage leaf tissues.</li>
+                    <li>Some pollutants can interfere with plant growth.</li>
+                    <li>Airborne particles can deposit on plant surfaces.</li>
+                    <li>Long-term exposure may affect vegetation.</li>
                 </ul>
             </div>
 
             <div class="environment-card">
-                <div class="environment-icon">🐦</div>
-
-                <h2>Impact on Wildlife</h2>
+                <div class="environment-icon">🌍</div>
+                <h2>Soil and Environmental Deposition</h2>
 
                 <p>
-                    Pollution can affect wildlife directly
-                    through exposure and indirectly by changing
-                    their habitats and food sources.
+                    Airborne particles and certain atmospheric
+                    pollutants can be deposited onto land and
+                    environmental surfaces.
                 </p>
 
                 <ul>
-                    <li>Respiratory stress in exposed animals</li>
-                    <li>Changes in habitat quality</li>
-                    <li>Pollutants entering food chains</li>
-                    <li>Disturbance to sensitive ecosystems</li>
+                    <li>Particulate matter can settle on soil.</li>
+                    <li>Sulfur and nitrogen compounds can contribute to acid deposition.</li>
+                    <li>Deposition can influence environmental chemistry.</li>
+                    <li>Actual soil impacts require separate measurements.</li>
                 </ul>
             </div>
 
             <div class="environment-card">
                 <div class="environment-icon">💧</div>
-
-                <h2>Impact on Water Ecosystems</h2>
+                <h2>Water Ecosystems</h2>
 
                 <p>
-                    Some air pollutants can enter water bodies
-                    through atmospheric deposition and rainfall.
-                    This can contribute to changes in water
-                    chemistry.
+                    Some atmospheric pollutants can reach water
+                    bodies through deposition and rainfall.
+                    Their effects depend on local environmental
+                    conditions.
                 </p>
 
                 <ul>
-                    <li>Acidification of sensitive lakes</li>
-                    <li>Changes in aquatic habitats</li>
-                    <li>Stress on aquatic organisms</li>
-                    <li>Changes in ecosystem balance</li>
+                    <li>Acid deposition can affect sensitive water bodies.</li>
+                    <li>Changes in water chemistry may affect aquatic organisms.</li>
+                    <li>Environmental effects vary across ecosystems.</li>
+                    <li>Water quality monitoring is needed to assess these effects.</li>
                 </ul>
             </div>
 
             <div class="environment-card">
                 <div class="environment-icon">🌦️</div>
-
-                <h2>Climate and Acid Rain</h2>
+                <h2>Atmospheric and Climate Context</h2>
 
                 <p>
-                    Different air pollutants have different
-                    environmental effects. Some contribute
-                    to climate change, while others contribute
-                    to acid deposition.
+                    Air pollutants have different atmospheric
+                    effects. It is important to distinguish
+                    conventional air pollutants from greenhouse
+                    gases.
                 </p>
 
                 <ul>
-                    <li>Greenhouse gases contribute to warming</li>
-                    <li>SO₂ and NOₓ contribute to acid deposition</li>
-                    <li>Air pollution can reduce visibility</li>
-                    <li>Environmental changes can affect ecosystems</li>
+                    <li>SO₂ and NOₓ can contribute to acid deposition.</li>
+                    <li>Ground-level ozone is an air pollutant.</li>
+                    <li>Some pollutants can reduce atmospheric visibility.</li>
+                    <li>Climate change requires additional greenhouse-gas information.</li>
                 </ul>
             </div>
 
         </section>
 
         <section class="environment-banner">
-            <h2>♻️ Steps Toward a Cleaner Environment</h2>
+            <h2>How AeroSense AI Supports Environmental Assessment</h2>
+
+            <p>
+                AeroSense AI uses historical air-quality observations
+                and machine-learning forecasts to support the
+                assessment of pollution patterns.
+            </p>
 
             <ul>
-                <li>Use public transport when practical.</li>
-                <li>Reduce unnecessary energy consumption.</li>
-                <li>Support cleaner energy sources.</li>
-                <li>Avoid open burning of waste.</li>
-                <li>Protect trees and natural habitats.</li>
-                <li>Monitor local air quality information.</li>
+                <li>Monitor historical pollutant observations across 12 Beijing stations.</li>
+                <li>Generate PM2.5 forecasts for 1-hour, 6-hour and 24-hour horizons.</li>
+                <li>Identify unusual PM2.5 deviations through pollution episode detection.</li>
+                <li>Review recorded episodes and their severity classifications.</li>
+                <li>Use the findings to identify periods that may need further environmental investigation.</li>
+            </ul>
+
+            <p>
+                These capabilities support assessment and review.
+                They do not independently confirm the cause of a
+                pollution episode or prove environmental damage.
+            </p>
+        </section>
+
+        <section class="environment-card" style="margin-top:22px;">
+            <h2>Environmental Monitoring Beyond This Project</h2>
+
+            <p>
+                A complete assessment of environmental effects
+                requires additional information beyond the
+                air-quality variables currently available.
+            </p>
+
+            <ul>
+                <li>Plant health and vegetation-condition measurements.</li>
+                <li>Soil composition and deposition measurements.</li>
+                <li>Water quality and aquatic ecosystem observations.</li>
+                <li>Greenhouse-gas concentration and emissions data.</li>
+                <li>Long-term ecological and meteorological observations.</li>
             </ul>
         </section>
 
         <section class="data-note">
             <strong>Project data limitation:</strong>
-            AeroSense AI currently uses an air-quality dataset
-            from Beijing, China (2013–2017). This module provides
-            educational environmental information. It does not
+            AeroSense AI uses the Beijing Multi-Site historical
+            air-quality dataset covering March 2013 to February 2017.
+            It monitors air-quality observations and generates
+            historical-data-based PM2.5 forecasts. It does not
             directly measure plant health, wildlife exposure,
-            water quality or aquatic ecosystem conditions.
-            Additional datasets and sensors would be needed
-            for those measurements.
+            soil condition, water quality or greenhouse-gas emissions.
+            Environmental effects described on this page are
+            educational context, not predictions or measured outcomes
+            produced by the system. Additional datasets and monitoring
+            instruments are required to assess those effects.
         </section>
 
     </main>
