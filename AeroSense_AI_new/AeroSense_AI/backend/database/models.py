@@ -162,3 +162,30 @@ class PollutionAlert(Base):
             name="uq_pollution_alert_station_time"
         ),
     )
+class EpisodeAssessment(Base):
+    __tablename__ = "episode_assessments"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    episode_id = Column(
+        Integer,
+        ForeignKey("pollution_episodes.id"),
+        nullable=False,
+        unique=True
+    )
+
+    status = Column(
+        String(50),
+        nullable=False,
+        default="Pending"
+    )
+
+    officer_observations = Column(Text, nullable=True)
+
+    recommended_action = Column(Text, nullable=True)
+
+    updated_at = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )

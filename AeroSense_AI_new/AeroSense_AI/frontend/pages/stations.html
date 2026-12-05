@@ -24,12 +24,19 @@
             <a href="../advisory.html">Health Advisory</a>
             <a href="../environmental.html">Environmental Impact</a>
             <a href="../alerts.html">Smart Alerts</a>
+            <a href="explainability.html">Model Explainability</a>
         </nav>
         </aside>
 
         <main class="main-content">
             <h1>Monitoring Stations</h1>
             <p>Explore air quality readings and prediction history for each station.</p>
+<p>
+    <strong>Dataset:</strong> Beijing Multi-Site Air Quality Dataset
+    (March 2013 – February 2017).
+    All readings and predictions are based on historical observations,
+    not live sensor measurements.
+</p>
 
             <section class="card">
                 <label for="stationSelect">Select Monitoring Station</label>
@@ -101,6 +108,14 @@
             <section class="card">
                 <h2>Recent Pollution Episodes</h2>
                 <div id="episodeList">Loading episodes...</div>
+<p>
+    <small>
+        Note: Pollution episodes are identified through unusual deviations
+        between observed and model-predicted PM2.5. High and Moderate indicate
+        statistical anomaly severity, not official AQI classifications or
+        health-risk levels. These are not independently verified pollution events.
+    </small>
+</p>
             </section>
 
             <button id="refreshButton">Refresh Data</button>

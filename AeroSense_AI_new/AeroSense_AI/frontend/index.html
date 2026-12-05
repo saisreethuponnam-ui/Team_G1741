@@ -49,9 +49,21 @@
                 </p>
             </div>
 
-            <button id="refreshButton">
-                Refresh Dashboard
-            </button>
+            <div class="dashboard-actions">
+
+    <button id="viewDetailsButton" type="button">
+        View Details
+    </button>
+
+    <button id="addNewButton" type="button">
+        + Add New
+    </button>
+
+    <button id="refreshButton" type="button">
+        Refresh Dashboard
+    </button>
+
+</div>
 
         </header>
 
@@ -124,6 +136,93 @@
             </div>
 
         </section>
+<!-- STATION DETAILS PANEL -->
+<section class="panel" id="stationDetailsPanel" style="display:none;">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Station Details & Analysis</h2>
+            <p id="stationDetailsSubtitle">
+                Detailed historical monitoring information
+            </p>
+        </div>
+
+        <button id="closeStationDetailsButton" type="button">
+            Close Details
+        </button>
+    </div>
+
+    <div id="stationDetailsContent">
+        Loading station information...
+    </div>
+
+</section>
+
+<!-- ADD NEW EPISODE ASSESSMENT PANEL -->
+<section class="panel" id="addAssessmentPanel" style="display:none;">
+
+    <div class="panel-heading">
+        <div>
+            <h2>New Pollution Episode Assessment</h2>
+            <p>Record an assessment for an existing detected episode.</p>
+        </div>
+
+        <button id="closeAddAssessmentButton" type="button">
+            Close
+        </button>
+    </div>
+
+    <div class="assessment-form">
+
+        <label for="assessmentEpisodeSelect">
+            Select Detected Episode
+        </label>
+
+        <select id="assessmentEpisodeSelect">
+            <option value="">Loading detected episodes...</option>
+        </select>
+
+        <div id="assessmentEpisodeDetails" style="display:none;"></div>
+
+        <label for="dashboardAssessmentStatus">
+            Assessment Status
+        </label>
+
+        <select id="dashboardAssessmentStatus">
+            <option value="Pending">Pending</option>
+            <option value="Reviewed">Reviewed</option>
+            <option value="Follow-up Required">Follow-up Required</option>
+        </select>
+
+        <label for="dashboardOfficerObservations">
+            Officer Observations
+        </label>
+
+        <textarea id="dashboardOfficerObservations"
+                  rows="4"
+                  placeholder="Enter your observations about this episode..."></textarea>
+
+        <label for="dashboardRecommendedAction">
+            Recommended Action
+        </label>
+
+        <textarea id="dashboardRecommendedAction"
+                  rows="4"
+                  placeholder="Enter the recommended follow-up action..."></textarea>
+
+        <div id="dashboardAssessmentMessage" role="status"></div>
+
+        <button id="saveDashboardAssessmentButton" type="button">
+            Save Assessment
+        </button>
+
+        <button id="cancelDashboardAssessmentButton" type="button">
+            Cancel
+        </button>
+
+    </div>
+
+</section>
 
         <!-- AI FORECAST -->
         <section class="panel">

@@ -824,3 +824,345 @@ small {
         grid-template-columns: 1fr;
     }
 }
+/* =========================================
+   DASHBOARD ACTION BUTTONS
+========================================= */
+
+.dashboard-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+
+/* =========================================
+   STATION DETAILS PANEL
+========================================= */
+
+#stationDetailsPanel {
+    border-top: 3px solid #1677a3;
+    animation: detailsFadeIn 0.3s ease;
+}
+
+@keyframes detailsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.station-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+}
+
+.station-details-grid .card {
+    margin-bottom: 0;
+    padding: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.station-details-grid .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.station-details-grid .card h3 {
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.station-details-grid .card p {
+    color: var(--text);
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.station-details-grid .card small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.station-details-section {
+    margin-top: 28px;
+}
+
+.station-details-section h3 {
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.station-detail-item {
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-left: 4px solid #d69b36;
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.station-detail-item strong {
+    display: inline-block;
+    margin-right: 10px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.station-detail-item span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.station-detail-item p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 9px;
+    line-height: 1.6;
+}
+
+.error-message {
+    color: #b42318;
+    background: #fff1f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   RESPONSIVE STATION DETAILS
+========================================= */
+
+@media (max-width: 700px) {
+
+    .dashboard-actions {
+        width: 100%;
+    }
+
+    .dashboard-actions button {
+        flex: 1;
+    }
+
+    .panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .station-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* =========================================
+   DASHBOARD ADD NEW ASSESSMENT STYLES
+========================================= */
+
+#addAssessmentPanel {
+    border-top: 3px solid #1677a3;
+    animation: detailsFadeIn 0.3s ease;
+}
+
+.assessment-form {
+    max-width: 850px;
+    margin-top: 20px;
+}
+
+.assessment-form label {
+    margin-top: 20px;
+    font-size: 13px;
+}
+
+.assessment-form select,
+.assessment-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.assessment-form textarea {
+    min-height: 110px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+#assessmentEpisodeDetails {
+    margin-top: 20px;
+    padding: 5px 18px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+#assessmentEpisodeDetails .station-details-section {
+    margin-top: 12px;
+}
+
+#assessmentEpisodeDetails p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+#dashboardAssessmentMessage {
+    margin: 18px 0;
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: #f0f6fa;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#saveDashboardAssessmentButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#cancelDashboardAssessmentButton {
+    background: #e9eef3;
+    color: var(--text);
+    box-shadow: none;
+}
+
+#cancelDashboardAssessmentButton:hover {
+    background: #dce4eb;
+}
+
+@media (max-width: 700px) {
+    .assessment-form {
+        width: 100%;
+    }
+
+    .assessment-form button {
+        width: 100%;
+        margin-right: 0;
+    }
+}
+
+
+
+/* =========================================
+   POLLUTION EPISODE DETAILS - UI POLISH
+========================================= */
+
+#episodeDetailsSection,
+#assessmentSection,
+#assessmentHistorySection {
+    border-top: 3px solid #1677a3;
+    animation: detailsFadeIn 0.3s ease;
+}
+
+#episodeDetailsSubtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 10px 0 20px;
+}
+
+#episodeDetailsContent {
+    overflow-x: auto;
+}
+
+#episodeDetailsContent table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#episodeDetailsContent th {
+    width: 30%;
+    color: var(--text);
+    background: var(--surface);
+    text-align: left;
+}
+
+#episodeDetailsContent th,
+#episodeDetailsContent td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#episodeDetailsSection hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+}
+
+#episodeAssessmentSummary {
+    margin: 15px 0 20px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+#episodeAssessmentSummary p {
+    margin: 10px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+#episodeAssessmentSummary strong {
+    color: var(--text);
+}
+
+#episodeAssessmentSummary button {
+    margin-top: 12px;
+}
+
+#episodeDetailsSection > button {
+    margin-top: 12px;
+}
+
+#assessmentSection label {
+    display: block;
+    margin-top: 18px;
+}
+
+#assessmentSection textarea,
+#assessmentSection select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#assessmentSection textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+    #episodeDetailsContent th {
+        width: 40%;
+    }
+
+    #episodeDetailsContent th,
+    #episodeDetailsContent td {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    #episodeAssessmentSummary {
+        padding: 14px;
+    }
+
+    #episodeAssessmentSummary button {
+        width: 100%;
+    }
+}
+

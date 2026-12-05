@@ -14,19 +14,29 @@ function getLevel(value) {
     return "Severe";
 }
 
-function showAdvisory(level, value) {
+function showAdvisory(station, level, value, timestamp) {
     const target = document.getElementById("humanAdvisory");
 
     if (!target) return;
 
     target.innerHTML = `
         <h3>${level} Pollution Level</h3>
-        <p>${advisoryData[level]}</p>
-        <small>Latest PM2.5 reading: ${value} µg/m³</small>
-    `;
-}
 
-async function loadAdvisory() {
+        <p><strong>Monitoring Station:</strong> ${station}</p>
+
+        <p>${advisoryData[level]}</p>
+
+        <p><strong>Latest Historical PM2.5:</strong>
+        ${value.toFixed(2)} µg/m³</p>
+
+        <p><strong>Recorded At:</strong> ${timestamp}</p>
+
+        <small>
+            Assessment based on historical observations.
+            This is not a live pollution measurement.
+        </small>
+    `;
+}async function loadAdvisory() {
     const stationSelect = document.getElementById("stationSelect");
     const status = document.getElementById("statusMessage");
 
@@ -86,7 +96,7 @@ async function updateAdvisory() {
 
         const level = getLevel(value);
 
-        showAdvisory(level, value);
+        showAdvisory(station, level, value, latest.timestamp);
 
         if (status) {
             status.textContent = `Advisory updated for ${station}`;

@@ -4,38 +4,60 @@ const API_BASE = "http://127.0.0.1:8000/api";
 let allEpisodes = [];
 let filteredEpisodes = [];
 let currentPage = 1;
+let selectedEpisodeId = null;
 const episodesPerPage = 50;
 
 let severityChart = null;
 let stationChart = null;
 document.addEventListener("DOMContentLoaded", () => {
     loadEpisodeData();
+    document.getElementById("closeEpisodeDetailsButton")
+    .addEventListener("click", closeEpisodeDetails);
 
-    document.getElementById("filterButton").addEventListener("click", applyFilters);
+    document.getElementById("filterButton")
+        .addEventListener("click", applyFilters);
 
-    document.getElementById("resetButton").addEventListener("click", () => {
-        document.getElementById("stationFilter").value = "all";
-        document.getElementById("severityFilter").value = "all";
-        renderEpisodes(allEpisodes);
-    });
+    document.getElementById("resetButton")
+        .addEventListener("click", () => {
+            document.getElementById("stationFilter").value = "all";
+            document.getElementById("severityFilter").value = "all";
+            renderEpisodes(allEpisodes);
+        });
 
-    document.getElementById("refreshButton").addEventListener("click", loadEpisodeData);
+    document.getElementById("saveAssessmentButton")
+        .addEventListener("click", saveAssessment);
+
+    document.getElementById("cancelAssessmentButton")
+        .addEventListener("click", closeAssessmentForm);
+
+    document.getElementById("refreshButton")
+        .addEventListener("click", loadEpisodeData);
+    // Assessment history
+loadAssessmentHistory();
+
+document.getElementById("refreshAssessmentHistoryButton")
+    .addEventListener("click", loadAssessmentHistory);
+
     // Pagination button events
-document.getElementById("prevPageButton").addEventListener("click", () => {
-    if (currentPage > 1) {
-        currentPage--;
-        renderTable(filteredEpisodes);
-    }
-});
+    document.getElementById("prevPageButton")
+        .addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable(filteredEpisodes);
+            }
+        });
 
-document.getElementById("nextPageButton").addEventListener("click", () => {
-    const totalPages = Math.ceil(filteredEpisodes.length / episodesPerPage);
+    document.getElementById("nextPageButton")
+        .addEventListener("click", () => {
+            const totalPages = Math.ceil(
+                filteredEpisodes.length / episodesPerPage
+            );
 
-    if (currentPage < totalPages) {
-        currentPage++;
-        renderTable(filteredEpisodes);
-    }
-});
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTable(filteredEpisodes);
+            }
+        });
 });
 
 // ----------------------------------
@@ -282,11 +304,24 @@ function renderTable(episodes) {
             formatNumber(episode.residual)
         ];
 
-        values.forEach(value => {
+                values.forEach(value => {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.appendChild(cell);
         });
+const actionCell = document.createElement("td");
+        const detailsButton = document.createElement("button");
+
+detailsButton.textContent = "View Details";
+
+detailsButton.addEventListener("click", () => {
+    openEpisodeDetails(episode);
+});
+
+actionCell.appendChild(detailsButton);
+        
+        
+        row.appendChild(actionCell);
 
         tbody.appendChild(row);
     });
@@ -410,4 +445,321 @@ function formatDate(value) {
 
 function showStatus(message) {
     document.getElementById("statusMessage").textContent = message;
+}
+async function loadAssessmentHistory() {
+    const tbody = document.getElementById("assessmentHistoryBody");
+    const message = document.getElementById("assessmentHistoryMessage");
+
+    tbody.innerHTML = '<tr><td colspan="6">Loading assessments...</td></tr>';
+    message.textContent = "Loading saved assessments...";
+
+    try {
+        const data = await fetchAPI("/assessments");
+        const assessments = data.results || [];
+
+        tbody.innerHTML = "";
+
+        if (assessments.length === 0) {
+            tbody.innerHTML =
+                '<tr><td colspan="6">No assessments have been saved yet.</td></tr>';
+
+            message.textContent = "Total saved assessments: 0";
+            return;
+        }
+
+        assessments.forEach(assessment => {
+            const row = document.createElement("tr");
+
+            const values = [
+                assessment.episode_id,
+                assessment.station || "Unknown",
+                assessment.severity || "Unknown",
+                assessment.status || "Pending",
+                assessment.updated_at
+                    ? formatDate(assessment.updated_at)
+                    : "Not available"
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+            const button = document.createElement("button");
+
+            button.textContent = "Open / Update";
+
+            button.addEventListener("click", () => {
+    const episode = allEpisodes.find(
+        item => String(item.id) === String(assessment.episode_id)
+    ) || {
+        id: assessment.episode_id,
+        station_name: assessment.station,
+        severity: assessment.severity
+    };
+
+    openAssessmentForm(episode);
+});
+
+            actionCell.appendChild(button);
+            row.appendChild(actionCell);
+
+            tbody.appendChild(row);
+        });
+
+        message.textContent =
+            `Total saved assessments: ${assessments.length}`;
+
+    } catch (error) {
+        console.error("Assessment history error:", error);
+
+        tbody.innerHTML =
+            '<tr><td colspan="6">Unable to load assessment history.</td></tr>';
+
+        message.textContent = "Check the backend connection.";
+    }
+}
+// ----------------------------------
+// EPISODE ASSESSMENT
+// ----------------------------------
+
+async function openAssessmentForm(episode) {
+    if (!episode.id) {
+        showStatus("Episode ID is missing. Check the backend API.");
+        return;
+    }
+
+    selectedEpisodeId = episode.id;
+
+    const section = document.getElementById("assessmentSection");
+
+    document.getElementById("selectedEpisodeInfo").textContent =
+        `Station: ${getStationName(episode)} | ` +
+        `Severity: ${getSeverity(episode)} | ` +
+        `Episode ID: ${episode.id}`;
+
+    document.getElementById("assessmentStatus").value = "Pending";
+    document.getElementById("officerObservations").value = "";
+    document.getElementById("recommendedAction").value = "";
+    document.getElementById("assessmentStatusMessage").textContent =
+        "Loading assessment...";
+
+    section.style.display = "block";
+    section.scrollIntoView({ behavior: "smooth" });
+
+    try {
+        const result = await fetchAPI(
+            `/episodes/${episode.id}/assessment`
+        );
+
+        if (result && result.episode_id) {
+    document.getElementById("assessmentStatus").value =
+        result.status;
+
+    document.getElementById("officerObservations").value =
+        result.officer_observations || "";
+
+    document.getElementById("recommendedAction").value =
+        result.recommended_action || "";
+
+    document.getElementById("assessmentStatusMessage").textContent =
+        "Existing assessment loaded. You can update it.";
+} else {
+    document.getElementById("assessmentStatus").value = "Pending";
+    document.getElementById("officerObservations").value = "";
+    document.getElementById("recommendedAction").value = "";
+
+    document.getElementById("assessmentStatusMessage").textContent =
+        "No assessment saved yet. Complete the form below.";
+        }
+
+    } catch (error) {
+        console.error("Assessment loading error:", error);
+
+        document.getElementById("assessmentStatusMessage").textContent =
+            "Unable to load assessment. Check the backend.";
+    }
+}
+
+
+async function saveAssessment() {
+    if (!selectedEpisodeId) {
+        return;
+    }
+
+    const status = document.getElementById("assessmentStatus").value;
+    const observations =
+        document.getElementById("officerObservations").value.trim();
+
+    const action =
+        document.getElementById("recommendedAction").value.trim();
+
+    if (!observations && !action) {
+        document.getElementById("assessmentStatusMessage").textContent =
+            "Please enter observations or a recommended action.";
+        return;
+    }
+
+    const button = document.getElementById("saveAssessmentButton");
+    button.disabled = true;
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/episodes/${selectedEpisodeId}/assessment`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: status,
+                    officer_observations: observations,
+                    recommended_action: action
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to save assessment.");
+        }
+
+        document.getElementById("assessmentStatusMessage").textContent =
+            "Assessment saved successfully.";
+
+        showStatus("Episode assessment saved successfully.");
+await loadAssessmentHistory();
+
+    } catch (error) {
+        console.error("Assessment saving error:", error);
+
+        document.getElementById("assessmentStatusMessage").textContent =
+            error.message;
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+function closeAssessmentForm() {
+    document.getElementById("assessmentSection").style.display = "none";
+    selectedEpisodeId = null;
+}
+async function openEpisodeDetails(episode) {
+    const section = document.getElementById("episodeDetailsSection");
+    const subtitle = document.getElementById("episodeDetailsSubtitle");
+    const content = document.getElementById("episodeDetailsContent");
+    const summary = document.getElementById("episodeAssessmentSummary");
+
+    subtitle.textContent =
+        `Episode #${episode.id} | ${getStationName(episode)}`;
+
+    const details = [
+        ["Episode ID", episode.id],
+        ["Station", getStationName(episode)],
+        ["Start Time", formatDate(episode.start_time)],
+        ["End Time", formatDate(episode.end_time)],
+        ["Episode Type", episode.episode_type || "N/A"],
+        ["Severity", getSeverity(episode)],
+        ["Observed PM2.5 (µg/m³)", formatNumber(episode.observed_pm25)],
+        ["Predicted PM2.5 (µg/m³)", formatNumber(episode.predicted_pm25)],
+        ["Residual", formatNumber(episode.residual)],
+        ["Description", episode.description || "No description available."]
+    ];
+
+    content.replaceChildren();
+
+    const table = document.createElement("table");
+
+    details.forEach(([label, value]) => {
+        const row = document.createElement("tr");
+        const heading = document.createElement("th");
+        const data = document.createElement("td");
+
+        heading.textContent = label;
+        data.textContent = value ?? "N/A";
+
+        row.appendChild(heading);
+        row.appendChild(data);
+        table.appendChild(row);
+    });
+
+    content.appendChild(table);
+
+    section.style.display = "block";
+    section.scrollIntoView({ behavior: "smooth" });
+
+    summary.textContent = "Loading assessment information...";
+
+    try {
+        const assessment = await fetchAPI(
+            `/episodes/${episode.id}/assessment`
+        );
+
+        summary.replaceChildren();
+
+        const hasAssessment =
+            assessment && assessment.episode_id;
+
+        const assessmentDetails = hasAssessment
+            ? [
+                ["Status", assessment.status || "Pending"],
+                ["Officer Observations", assessment.officer_observations || "Not recorded"],
+                ["Recommended Action", assessment.recommended_action || "Not recorded"]
+            ]
+            : [];
+
+        if (hasAssessment) {
+            assessmentDetails.forEach(([label, value]) => {
+                const paragraph = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = `${label}: `;
+                paragraph.appendChild(strong);
+                paragraph.appendChild(document.createTextNode(value));
+
+                summary.appendChild(paragraph);
+            });
+        } else {
+            summary.textContent = "No assessment recorded yet.";
+        }
+
+        const assessmentButton = document.createElement("button");
+
+        assessmentButton.type = "button";
+        assessmentButton.textContent = hasAssessment
+            ? "Update Assessment"
+            : "Add Assessment";
+
+        assessmentButton.addEventListener("click", () => {
+            openAssessmentForm(episode);
+        });
+
+        summary.appendChild(assessmentButton);
+
+    } catch (error) {
+        console.error("Assessment summary error:", error);
+
+        summary.textContent =
+            "Unable to load assessment information. You can still open the assessment form.";
+
+        const assessmentButton = document.createElement("button");
+
+        assessmentButton.type = "button";
+        assessmentButton.textContent = "Open Assessment Form";
+
+        assessmentButton.addEventListener("click", () => {
+            openAssessmentForm(episode);
+        });
+
+        summary.appendChild(assessmentButton);
+    }
+}
+
+function closeEpisodeDetails() {
+    document.getElementById("episodeDetailsSection").style.display = "none";
 }

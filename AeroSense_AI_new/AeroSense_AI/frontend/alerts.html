@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -135,9 +135,10 @@
         <header>
             <h1>Smart Pollution Alerts</h1>
             <p>
-                Monitor station-wise PM2.5 readings and identify
-                potentially concerning pollution levels.
-            </p>
+    Review historical PM2.5 observations from the Beijing Multi-Site
+    Air Quality Dataset (2013–2017) and identify potentially concerning
+    pollution patterns across monitoring stations.
+</p>
         </header>
 
         <section class="card">
@@ -159,7 +160,7 @@
         <section class="alert-grid">
 
             <div class="alert-card">
-                <h3>Latest PM2.5</h3>
+                <h3>Latest Available Historical PM2.5</h3>
                 <div class="alert-number" id="pmValue">--</div>
                 <p>Latest recorded reading</p>
             </div>
@@ -173,13 +174,13 @@
             <div class="alert-card">
                 <h3>Selected Station</h3>
                 <div class="alert-number" id="stationName">--</div>
-                <p>Currently monitored station</p>
+               <p>Selected monitoring station</p>
             </div>
 
         </section>
 
         <section class="current-alert">
-            <h2>Current Pollution Alert</h2>
+            <h2>Historical Pollution Alert</h2>
 
             <div class="alert-result" id="alertResult">
                 <p>Waiting for monitoring data...</p>
@@ -248,3 +249,4 @@
 
 </body>
 </html>
+

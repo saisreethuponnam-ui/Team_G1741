@@ -7,3 +7,6 @@ joblib
 fastapi
 uvicorn
 python-multipart
+SQLAlchemy
+PyMySQL
+python-dotenv

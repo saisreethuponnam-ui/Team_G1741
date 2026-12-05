@@ -106,6 +106,11 @@ def get_local_explanation(
     selected_case = df["case"].iloc[0]
     selected_station = df["station"].iloc[0]
     target_time = df["target_time"].iloc[0]
+    df = df[
+    (df["case"] == selected_case) &
+    (df["station"] == selected_station) &
+    (df["target_time"] == target_time)
+].copy()
 
     df = df.sort_values(
         "shap",

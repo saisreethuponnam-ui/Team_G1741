@@ -116,6 +116,7 @@
                     <th>Observed PM2.5 (µg/m³)</th>
                     <th>Predicted PM2.5 (µg/m³)</th>
                     <th>Residual</th>
+                    <th>Assessment</th>
                 </tr>
             </thead>
             <tbody id="episodeTableBody">
@@ -136,12 +137,94 @@
 
     <p>
         <small>
-            Note: Detected episodes represent statistical anomalies.
-            They are not independently verified real-world pollution events.
+            Note: Detected episodes represent statistical anomalies. High and Moderate indicate statistical anomaly severity, not official AQI classifications or health-risk levels. They are not independently verified real-world pollution events.
         </small>
     </p>
 </section>
+<!-- EPISODE DETAILS PANEL -->
+<section class="card" id="episodeDetailsSection" style="display:none;">
+    <h2>Pollution Episode Details</h2>
 
+    <p id="episodeDetailsSubtitle"></p>
+
+    <div id="episodeDetailsContent"></div>
+
+<hr>
+
+<h3>Assessment Summary</h3>
+
+<div id="episodeAssessmentSummary">
+    Select an episode to view its assessment.
+</div>
+
+<button type="button" id="closeEpisodeDetailsButton">
+    Close Details
+</button>
+</section>
+<!-- EPISODE ASSESSMENT FORM -->
+<section class="card" id="assessmentSection" style="display:none;">
+    <h2>Pollution Episode Assessment</h2>
+
+    <p id="selectedEpisodeInfo"></p>
+
+    <label for="assessmentStatus">Assessment Status</label>
+    <select id="assessmentStatus">
+        <option value="Pending">Pending</option>
+        <option value="Reviewed">Reviewed</option>
+        <option value="Follow-up Required">Follow-up Required</option>
+    </select>
+
+    <label for="officerObservations">Officer Observations</label>
+    <textarea
+        id="officerObservations"
+        rows="4"
+        placeholder="Record your observations about this pollution episode..."
+    ></textarea>
+
+    <label for="recommendedAction">Recommended Action</label>
+    <textarea
+        id="recommendedAction"
+        rows="4"
+        placeholder="Enter the recommended action..."
+    ></textarea>
+
+    <button id="saveAssessmentButton">Save Assessment</button>
+    <button id="cancelAssessmentButton" type="button">Cancel</button>
+
+    <p id="assessmentStatusMessage"></p>
+</section>
+<!-- SAVED ASSESSMENT HISTORY -->
+<section class="card" id="assessmentHistorySection">
+    <h2>Saved Assessment History</h2>
+
+    <p id="assessmentHistoryMessage">
+        Loading saved assessments...
+    </p>
+
+    <div style="overflow-x:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Episode ID</th>
+                    <th>Station</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="assessmentHistoryBody">
+                <tr>
+                    <td colspan="6">Loading assessments...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button id="refreshAssessmentHistoryButton" type="button">
+        Refresh Assessment History
+    </button>
+</section>
         </main>
     </div>
 

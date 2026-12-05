@@ -938,6 +938,394 @@ function setupForecastControls() {
 
 }
 
+// ============================================
+// DASHBOARD STATION DETAILS
+// ============================================
+
+function escapeHTML(value) {
+    return String(value ?? "--").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+
+async function openStationDetails() {
+
+    const stationSelect = document.getElementById("stationSelect");
+    const panel = document.getElementById("stationDetailsPanel");
+    const content = document.getElementById("stationDetailsContent");
+    const subtitle = document.getElementById("stationDetailsSubtitle");
+
+    const stationName = stationSelect?.value;
+
+    if (!stationName) {
+        alert("Please select a monitoring station first.");
+        return;
+    }
+
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    subtitle.textContent = `Historical analysis for ${stationName}`;
+    content.textContent = "Loading station details...";
+
+    const horizon = document.getElementById("forecastHorizon")?.value || "1";
+
+    const results = await Promise.allSettled([
+
+        fetchAPI(
+            `/predictions/history/${encodeURIComponent(stationName)}?limit=30`
+        ),
+
+        fetchAPI(
+            `/episodes/station/${encodeURIComponent(stationName)}`
+        ),
+
+        fetchAPI(
+            `/forecasts/${encodeURIComponent(stationName)}?horizon=${horizon}`
+        )
+
+    ]);
+
+    const history =
+        results[0].status === "fulfilled" ? results[0].value : null;
+
+    const episodeData =
+        results[1].status === "fulfilled" ? results[1].value : null;
+
+    const forecast =
+        results[2].status === "fulfilled" ? results[2].value : null;
+
+    const records = history?.records || [];
+    const episodes = episodeData?.results || [];
+
+    const latest = records.length
+        ? records[records.length - 1]
+        : null;
+
+    const recentEpisodes = [...episodes]
+        .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+        .slice(0, 5);
+
+    const episodeHTML = recentEpisodes.length
+        ? recentEpisodes.map(episode => `
+            <div class="station-detail-item">
+                <strong>${escapeHTML(episode.severity)}</strong>
+                <span>${escapeHTML(episode.episode_type)}</span>
+                <p>Start: ${escapeHTML(formatDate(episode.start_time))}</p>
+                <p>Observed PM2.5: ${escapeHTML(episode.observed_pm25)}</p>
+                <p>${escapeHTML(episode.description)}</p>
+            </div>
+        `).join("")
+        : "<p>No detected episodes available for this station.</p>";
+
+    content.innerHTML = `
+
+        <div class="station-details-grid">
+
+            <div class="card">
+                <h3>Monitoring Station</h3>
+                <p>${escapeHTML(stationName)}</p>
+                <small>Historical Beijing air-quality dataset</small>
+            </div>
+
+            <div class="card">
+                <h3>Latest Actual PM2.5</h3>
+                <p>${latest ? escapeHTML(formatNumber(latest.actual_pm25)) : "--"}</p>
+                <small>µg/m³</small>
+            </div>
+
+            <div class="card">
+                <h3>Latest Predicted PM2.5</h3>
+                <p>${latest ? escapeHTML(formatNumber(latest.predicted_pm25)) : "--"}</p>
+                <small>µg/m³</small>
+            </div>
+
+            <div class="card">
+                <h3>Detected Episodes</h3>
+                <p>${episodeData ? episodes.length : "Unavailable"}</p>
+                <small>Recorded for this station</small>
+            </div>
+
+            <div class="card">
+                <h3>AI Forecast</h3>
+                <p>${forecast ? escapeHTML(formatNumber(forecast.forecast_pm25)) : "--"}</p>
+                <small>${forecast ? `${escapeHTML(forecast.forecast_horizon_hours)}-hour forecast (µg/m³)` : "Forecast unavailable"}</small>
+            </div>
+
+        </div>
+
+        <div class="station-details-section">
+            <h3>Recent Pollution Episodes</h3>
+            ${episodeHTML}
+        </div>
+
+        <div class="station-details-section">
+            <h3>Historical Data Information</h3>
+            <p>
+                Dataset period: March 2013 – February 2017.
+                These predictions and forecasts are generated using
+                historical observations and are not live sensor readings.
+            </p>
+        </div>
+
+        ${results.some(result => result.status === "rejected")
+            ? `<p class="error-message">
+                Some station information could not be loaded.
+                Please check the backend connection.
+               </p>`
+            : ""}
+
+    `;
+}
+
+// ============================================
+// DASHBOARD - EPISODE ASSESSMENT
+// ============================================
+
+let dashboardSelectedEpisodeId = null;
+let dashboardEpisodes = [];
+
+
+function showDashboardAssessmentMessage(message, isError = false) {
+    const element = document.getElementById("dashboardAssessmentMessage");
+
+    if (element) {
+        element.textContent = message;
+        element.style.color = isError ? "#c0392b" : "#16804a";
+    }
+}
+
+
+function resetDashboardAssessmentForm() {
+    dashboardSelectedEpisodeId = null;
+
+    document.getElementById("assessmentEpisodeSelect").value = "";
+    document.getElementById("dashboardAssessmentStatus").value = "Pending";
+    document.getElementById("dashboardOfficerObservations").value = "";
+    document.getElementById("dashboardRecommendedAction").value = "";
+
+    document.getElementById("assessmentEpisodeDetails").style.display = "none";
+    document.getElementById("assessmentEpisodeDetails").textContent = "";
+
+    showDashboardAssessmentMessage("");
+}
+
+
+async function openAddAssessmentPanel() {
+    const panel = document.getElementById("addAssessmentPanel");
+
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    resetDashboardAssessmentForm();
+
+    const select = document.getElementById("assessmentEpisodeSelect");
+    select.innerHTML = '<option value="">Loading detected episodes...</option>';
+
+    try {
+        const data = await fetchAPI("/episodes");
+        dashboardEpisodes = data.results || [];
+
+        select.innerHTML = "";
+
+        if (!dashboardEpisodes.length) {
+            select.innerHTML = '<option value="">No detected episodes available</option>';
+            showDashboardAssessmentMessage(
+                "No detected episodes are available for assessment.",
+                true
+            );
+            return;
+        }
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose a detected episode";
+        select.appendChild(placeholder);
+
+        dashboardEpisodes.forEach(episode => {
+            const option = document.createElement("option");
+            option.value = episode.id;
+            option.textContent =
+                `#${episode.id} | ${episode.station} | ${episode.severity} | ${formatDate(episode.start_time)}`;
+
+            select.appendChild(option);
+        });
+
+        showDashboardAssessmentMessage(
+            `${dashboardEpisodes.length} detected episodes available.`
+        );
+
+    } catch (error) {
+        console.error("Episode loading error:", error);
+
+        select.innerHTML = '<option value="">Unable to load episodes</option>';
+
+        showDashboardAssessmentMessage(
+            "Unable to load detected episodes. Check the backend connection.",
+            true
+        );
+    }
+}
+
+
+async function loadDashboardEpisodeAssessment(episodeId) {
+    const episode = dashboardEpisodes.find(
+        item => String(item.id) === String(episodeId)
+    );
+
+    if (!episode) {
+        resetDashboardAssessmentForm();
+        return;
+    }
+
+    dashboardSelectedEpisodeId = episode.id;
+
+    const details = document.getElementById("assessmentEpisodeDetails");
+
+    details.innerHTML = `
+        <div class="station-details-section">
+            <h3>Selected Episode Details</h3>
+            <p><strong>Episode ID:</strong> ${escapeHTML(episode.id)}</p>
+            <p><strong>Station:</strong> ${escapeHTML(episode.station)}</p>
+            <p><strong>Severity:</strong> ${escapeHTML(episode.severity)}</p>
+            <p><strong>Episode Type:</strong> ${escapeHTML(episode.episode_type)}</p>
+            <p><strong>Start:</strong> ${escapeHTML(formatDate(episode.start_time))}</p>
+            <p><strong>End:</strong> ${escapeHTML(formatDate(episode.end_time))}</p>
+            <p><strong>Observed PM2.5:</strong> ${escapeHTML(episode.observed_pm25 ?? "--")}</p>
+            <p><strong>Predicted PM2.5:</strong> ${escapeHTML(episode.predicted_pm25 ?? "--")}</p>
+        </div>
+    `;
+
+    details.style.display = "block";
+
+    document.getElementById("dashboardAssessmentStatus").value = "Pending";
+    document.getElementById("dashboardOfficerObservations").value = "";
+    document.getElementById("dashboardRecommendedAction").value = "";
+
+    showDashboardAssessmentMessage("Loading existing assessment...");
+
+    try {
+        const result = await fetchAPI(
+            `/episodes/${episode.id}/assessment`
+        );
+
+        if (result && result.episode_id) {
+            document.getElementById("dashboardAssessmentStatus").value =
+                result.status || "Pending";
+
+            document.getElementById("dashboardOfficerObservations").value =
+                result.officer_observations || "";
+
+            document.getElementById("dashboardRecommendedAction").value =
+                result.recommended_action || "";
+
+            showDashboardAssessmentMessage(
+                "Existing assessment loaded. You can update it."
+            );
+
+        } else {
+            showDashboardAssessmentMessage(
+                "No assessment exists for this episode yet. Complete the form below."
+            );
+        }
+
+    } catch (error) {
+        console.error("Dashboard assessment loading error:", error);
+
+        showDashboardAssessmentMessage(
+            "Unable to load the existing assessment. Please try again.",
+            true
+        );
+    }
+}
+
+
+async function saveDashboardAssessment() {
+    if (!dashboardSelectedEpisodeId) {
+        showDashboardAssessmentMessage(
+            "Please select a detected episode first.",
+            true
+        );
+        return;
+    }
+
+    const status =
+        document.getElementById("dashboardAssessmentStatus").value;
+
+    const observations =
+        document.getElementById("dashboardOfficerObservations").value.trim();
+
+    const action =
+        document.getElementById("dashboardRecommendedAction").value.trim();
+
+    if (!observations && !action) {
+        showDashboardAssessmentMessage(
+            "Please enter officer observations or a recommended action.",
+            true
+        );
+        return;
+    }
+
+    const button =
+        document.getElementById("saveDashboardAssessmentButton");
+
+    button.disabled = true;
+    showDashboardAssessmentMessage("Saving assessment...");
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/episodes/${dashboardSelectedEpisodeId}/assessment`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: status,
+                    officer_observations: observations,
+                    recommended_action: action
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to save assessment."
+            );
+        }
+
+        showDashboardAssessmentMessage(
+            "Assessment saved successfully."
+        );
+
+        await loadDashboard();
+
+    } catch (error) {
+        console.error("Dashboard assessment saving error:", error);
+
+        showDashboardAssessmentMessage(
+            error.message || "Unable to save assessment.",
+            true
+        );
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+
+function closeAddAssessmentPanel() {
+    document.getElementById("addAssessmentPanel").style.display = "none";
+    resetDashboardAssessmentForm();
+}
+
 
 // ============================================
 // REFRESH DASHBOARD
@@ -970,6 +1358,86 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
+    }
+        // View station details button
+
+    const viewDetailsButton =
+        document.getElementById("viewDetailsButton");
+
+    if (viewDetailsButton) {
+        viewDetailsButton.addEventListener("click", openStationDetails);
+    }
+
+
+    // Add new episode assessment button
+
+    const addNewButton =
+        document.getElementById("addNewButton");
+
+    if (addNewButton) {
+        addNewButton.addEventListener("click", openAddAssessmentPanel);
+    }
+
+    // Episode selection for dashboard assessment
+
+    const assessmentEpisodeSelect =
+        document.getElementById("assessmentEpisodeSelect");
+
+    if (assessmentEpisodeSelect) {
+        assessmentEpisodeSelect.addEventListener("change", function () {
+            if (this.value) {
+                loadDashboardEpisodeAssessment(this.value);
+            } else {
+                resetDashboardAssessmentForm();
+            }
+        });
+    }
+
+    // Save dashboard assessment
+
+    const saveDashboardAssessmentButton =
+        document.getElementById("saveDashboardAssessmentButton");
+
+    if (saveDashboardAssessmentButton) {
+        saveDashboardAssessmentButton.addEventListener(
+            "click",
+            saveDashboardAssessment
+        );
+    }
+
+    // Close and cancel dashboard assessment
+
+    const closeAddAssessmentButton =
+        document.getElementById("closeAddAssessmentButton");
+
+    const cancelDashboardAssessmentButton =
+        document.getElementById("cancelDashboardAssessmentButton");
+
+    if (closeAddAssessmentButton) {
+        closeAddAssessmentButton.addEventListener(
+            "click",
+            closeAddAssessmentPanel
+        );
+    }
+
+    if (cancelDashboardAssessmentButton) {
+        cancelDashboardAssessmentButton.addEventListener(
+            "click",
+            closeAddAssessmentPanel
+        );
+    }
+
+    // Close station details button
+
+    const closeDetailsButton =
+        document.getElementById("closeStationDetailsButton");
+
+    if (closeDetailsButton) {
+        closeDetailsButton.addEventListener("click", function () {
+
+            document.getElementById("stationDetailsPanel").style.display = "none";
+
+        });
     }
 
 });

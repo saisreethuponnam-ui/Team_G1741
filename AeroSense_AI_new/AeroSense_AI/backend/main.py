@@ -29,7 +29,13 @@ from backend.services.explainability_service import (
 )
 from datetime import datetime
 from pydantic import BaseModel
+from pydantic import BaseModel
 
+
+class EpisodeAssessmentRequest(BaseModel):
+    status: str = "Pending"
+    officer_observations: str = ""
+    recommended_action: str = ""
 
 # --------------------------------------------------
 # 1. DATABASE INITIALIZATION
@@ -388,6 +394,7 @@ def get_all_episodes(db: Session = Depends(get_db)):
         "total_episodes": len(records),
         "results": [
             {
+                "id": episode.id,
                 "station": station_name,
                 "start_time": episode.start_time.isoformat(),
                 "end_time": episode.end_time.isoformat(),
@@ -401,8 +408,6 @@ def get_all_episodes(db: Session = Depends(get_db)):
             for episode, station_name in records
         ]
     }
-
-
 # --------------------------------------------------
 # 14. POLLUTION EPISODE SUMMARY
 # --------------------------------------------------
@@ -460,24 +465,150 @@ def get_station_episodes(
         )
 
     return {
-        "station": station_name,
-        "total_episodes": len(records),
-        "results": [
-            {
-                "start_time": episode.start_time.isoformat(),
-                "end_time": episode.end_time.isoformat(),
-                "episode_type": episode.episode_type,
-                "severity": episode.severity,
-                "observed_pm25": episode.observed_pm25,
-                "predicted_pm25": episode.predicted_pm25,
-                "residual": episode.residual,
-                "description": episode.description
-            }
-            for episode in records
-        ]
+    "total_episodes": len(records),
+    "results": [
+        {
+            "id": episode.id,
+            "station": station_name,
+            "start_time": episode.start_time.isoformat(),
+            "end_time": episode.end_time.isoformat(),
+            "episode_type": episode.episode_type,
+            "severity": episode.severity,
+            "observed_pm25": episode.observed_pm25,
+            "predicted_pm25": episode.predicted_pm25,
+            "residual": episode.residual,
+            "description": episode.description
+        }
+        for episode in records
+    ]
+}
+
+# --------------------------------------------------
+# EPISODE ASSESSMENT APIs
+# --------------------------------------------------
+
+@app.put("/api/episodes/{episode_id}/assessment")
+def save_episode_assessment(
+    episode_id: int,
+    assessment_data: EpisodeAssessmentRequest,
+    db: Session = Depends(get_db)
+):
+    allowed_statuses = [
+        "Pending",
+        "Reviewed",
+        "Follow-up Required"
+    ]
+
+    if assessment_data.status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid assessment status"
+        )
+
+    episode = db.query(models.PollutionEpisode).filter(
+        models.PollutionEpisode.id == episode_id
+    ).first()
+
+    if not episode:
+        raise HTTPException(
+            status_code=404,
+            detail="Pollution episode not found"
+        )
+
+    assessment = db.query(models.EpisodeAssessment).filter(
+        models.EpisodeAssessment.episode_id == episode_id
+    ).first()
+
+    if assessment is None:
+        assessment = models.EpisodeAssessment(
+            episode_id=episode_id
+        )
+        db.add(assessment)
+
+    assessment.status = assessment_data.status
+    assessment.officer_observations = assessment_data.officer_observations
+    assessment.recommended_action = assessment_data.recommended_action
+
+    db.commit()
+    db.refresh(assessment)
+
+    return {
+        "message": "Assessment saved successfully",
+        "episode_id": assessment.episode_id,
+        "status": assessment.status,
+        "officer_observations": assessment.officer_observations,
+        "recommended_action": assessment.recommended_action,
+        "updated_at": (
+            assessment.updated_at.isoformat()
+            if assessment.updated_at else None
+        )
     }
 
 
+@app.get("/api/episodes/{episode_id}/assessment")
+def get_episode_assessment(
+    episode_id: int,
+    db: Session = Depends(get_db)
+):
+    assessment = db.query(models.EpisodeAssessment).filter(
+        models.EpisodeAssessment.episode_id == episode_id
+    ).first()
+
+    if not assessment:
+        return {"assessment": None}
+
+    return {
+        "episode_id": assessment.episode_id,
+        "status": assessment.status,
+        "officer_observations": assessment.officer_observations,
+        "recommended_action": assessment.recommended_action,
+        "updated_at": (
+            assessment.updated_at.isoformat()
+            if assessment.updated_at else None
+        )
+    }
+
+
+@app.get("/api/assessments")
+def get_all_assessments(db: Session = Depends(get_db)):
+    records = (
+        db.query(
+            models.EpisodeAssessment,
+            models.PollutionEpisode,
+            models.Station.station_name
+        )
+        .join(
+            models.PollutionEpisode,
+            models.EpisodeAssessment.episode_id
+            == models.PollutionEpisode.id
+        )
+        .join(
+            models.Station,
+            models.PollutionEpisode.station_id
+            == models.Station.id
+        )
+        .order_by(models.EpisodeAssessment.updated_at.desc())
+        .all()
+    )
+
+    return {
+        "total_assessments": len(records),
+        "results": [
+            {
+                "episode_id": assessment.episode_id,
+                "station": station_name,
+                "severity": episode.severity,
+                "status": assessment.status,
+                "officer_observations": assessment.officer_observations,
+                "recommended_action": assessment.recommended_action,
+                "updated_at": (
+                    assessment.updated_at.isoformat()
+                    if assessment.updated_at else None
+                )
+            }
+            for assessment, episode, station_name in records
+        ]
+    }
 # --------------------------------------------------
 # 16. GET HISTORICAL PREDICTIONS FOR ALL STATIONS
 # --------------------------------------------------
@@ -777,3 +908,4 @@ def explainability_cases(horizon: int):
         raise HTTPException(status_code=404, detail=str(error))
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
+

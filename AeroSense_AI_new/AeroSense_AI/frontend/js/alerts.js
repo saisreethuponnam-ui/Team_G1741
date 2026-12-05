@@ -1,4 +1,4 @@
-
+﻿
 // ============================================
 // AEROSENSE AI - SMART POLLUTION ALERTS
 // ============================================
@@ -60,46 +60,70 @@ async function fetchAPI(endpoint) {
 // ============================================
 
 async function saveLatestPollutionAlert(station, records) {
-    const latest = records[records.length - 1];
+    const summary = {
+        saved: 0,
+        existing: 0,
+        failed: 0
+    };
 
-    const value = Number(
-        latest.actual_pm25 ??
-        latest.pm25 ??
-        latest.value
-    );
+    for (const record of records) {
+        const value = Number(
+            record.actual_pm25 ??
+            record.pm25 ??
+            record.value
+        );
 
-    const classification = classifyPollution(value);
+        if (!Number.isFinite(value)) {
+            continue;
+        }
 
-    // Save only High and Severe readings.
-    if (!["High", "Severe"].includes(classification.level)) {
-        return null;
+        const classification = classifyPollution(value);
+
+        if (!["High", "Severe"].includes(classification.level)) {
+            continue;
+        }
+
+        const observedAt = record.observed_at || record.timestamp;
+
+        if (!observedAt) {
+            summary.failed++;
+            continue;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE}/alerts/save`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    station_name: station,
+                    observed_at: observedAt,
+                    pm25: value,
+                    severity: classification.level,
+                    message: classification.message
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (result.saved) {
+                summary.saved++;
+            } else {
+                summary.existing++;
+            }
+
+        } catch (error) {
+            console.error("Unable to save historical alert:", error);
+            summary.failed++;
+        }
     }
 
-    const observedAt = latest.observed_at || latest.timestamp;
-
-    if (!observedAt) {
-        throw new Error("Reading timestamp is unavailable.");
-    }
-
-    const response = await fetch(`${API_BASE}/alerts/save`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            station_name: station,
-            observed_at: observedAt,
-            pm25: value,
-            severity: classification.level,
-            message: classification.message
-        })
-    });
-
-    if (!response.ok) {
-        throw new Error(`Unable to save alert: HTTP ${response.status}`);
-    }
-
-    return await response.json();
+    return summary;
 }
 // GET STATION NAME
 // ============================================
@@ -179,27 +203,15 @@ async function loadAlerts() {
 
         displayCurrentAlert(station, records);
         displayAlertHistory(records);
-        let saveResult = null;
-
-        try {
-            saveResult = await saveLatestPollutionAlert(station, records);
-        } catch (saveError) {
-            console.error("Alert saving failed:", saveError);
-        }
+        const saveResult = await saveLatestPollutionAlert(station, records);
 
         await loadSavedAlerts(station);
 
-        if (saveResult && saveResult.saved) {
-            status.textContent =
-                `New ${saveResult.severity} alert saved for ${station}.`;
-        } else if (saveResult && !saveResult.saved) {
-            status.textContent =
-                `Alert already recorded for ${station}.`;
-        } else {
-            status.textContent =
-                `Alerts updated successfully for ${station}.`;
-        }
-
+        status.textContent =
+            `Historical alerts processed for ${station}: ` +
+            `${saveResult.saved} newly saved, ` +
+            `${saveResult.existing} already recorded, ` +
+            `${saveResult.failed} failed.`;
 
     } catch (error) {
         status.textContent = "Unable to load alerts: " + error.message;
@@ -319,7 +331,7 @@ function displayCurrentAlert(station, records) {
 
         <p><strong>Station:</strong> ${station}</p>
 
-        <p><strong>Latest PM2.5:</strong> ${value.toFixed(2)}</p>
+        <p><strong>Latest Historical PM2.5:</strong> ${value.toFixed(2)} µg/m³</p>
 
         <p><strong>Recorded at:</strong>
             ${latest.observed_at || latest.timestamp || "Not available"}
@@ -382,3 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadStations();
 });
+
+
+
+
