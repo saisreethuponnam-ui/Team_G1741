@@ -1,4 +1,4 @@
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let globalChart = null;
 let importanceChart = null;
@@ -310,3 +310,4 @@ if (refreshButton) {
 }
 
 loadPage();
+

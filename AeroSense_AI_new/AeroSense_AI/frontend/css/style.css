@@ -598,6 +598,8 @@ th {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+}th .unit {
+    text-transform: none;
 }
 
 th, td {

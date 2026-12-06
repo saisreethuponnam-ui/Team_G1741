@@ -1,9 +1,9 @@
-﻿
+
 // ============================================
 // AEROSENSE AI - SMART POLLUTION ALERTS
 // ============================================
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let alertHistory = [];
 
@@ -245,7 +245,7 @@ async function loadSavedAlerts(station) {
             const row = document.createElement("tr");
             const cell = document.createElement("td");
 
-            cell.colSpan = 6;
+            cell.colSpan = 4;
             cell.textContent = "No saved pollution alerts for this station.";
 
             row.appendChild(cell);
@@ -256,22 +256,12 @@ async function loadSavedAlerts(station) {
         alerts.forEach(alert => {
             const row = document.createElement("tr");
 
-            const emailStatus = Number(alert.email_sent) === 1
-                ? "Sent"
-                : "Not sent (not configured)";
-
-            const smsStatus = Number(alert.sms_sent) === 1
-                ? "Sent"
-                : "Not sent (not configured)";
-
             const values = [
-                alert.observed_at || "Not available",
-                alert.station || "Not available",
-                Number(alert.pm25).toFixed(2),
-                alert.severity || "Not available",
-                emailStatus,
-                smsStatus
-            ];
+    alert.observed_at || "Not available",
+    alert.station || "Not available",
+    Number(alert.pm25).toFixed(2),
+    alert.severity || "Not available"
+];
 
             values.forEach(value => {
                 const cell = document.createElement("td");
@@ -288,7 +278,7 @@ async function loadSavedAlerts(station) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
 
-        cell.colSpan = 6;
+        cell.colSpan = 4;
         cell.textContent = "Unable to retrieve saved alerts: " + error.message;
 
         row.appendChild(cell);
@@ -394,6 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadStations();
 });
+
 
 
 

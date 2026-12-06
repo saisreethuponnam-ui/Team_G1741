@@ -1,5 +1,5 @@
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let allEpisodes = [];
 let filteredEpisodes = [];
@@ -105,7 +105,7 @@ async function loadEpisodeData() {
         console.error("Episode loading error:", error);
         showStatus("Unable to load episode data. Check the backend and API response.");
         document.getElementById("episodeTableBody").innerHTML =
-            '<tr><td colspan="4">Unable to load episodes.</td></tr>';
+            '<tr><td colspan="9">Unable to load episodes.</td></tr>';
     }
 }
 
@@ -277,7 +277,7 @@ function renderTable(episodes) {
 
     if (episodes.length === 0) {
         tbody.innerHTML =
-            '<tr><td colspan="8">No matching pollution episodes found.</td></tr>';
+            '<tr><td colspan="9">No matching pollution episodes found.</td></tr>';
 
         pageInfo.textContent = "Page 1 of 1";
         prevButton.disabled = true;

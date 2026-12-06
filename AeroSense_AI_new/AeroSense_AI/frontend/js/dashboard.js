@@ -3,7 +3,7 @@
 // AEROSENSE AI - COMPLETE DASHBOARD JAVASCRIPT
 // ============================================
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let predictionChart = null;
 let episodeChart = null;
@@ -307,6 +307,7 @@ function updateEpisodeSummary(data) {
 
     const high = getNumber(summary, [
 
+        "high_episodes",
         "high_severity",
         "high",
         "high_count"
@@ -316,6 +317,7 @@ function updateEpisodeSummary(data) {
 
     const moderate = getNumber(summary, [
 
+        "moderate_episodes",
         "moderate_severity",
         "moderate",
         "moderate_count"
@@ -1441,3 +1443,4 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+

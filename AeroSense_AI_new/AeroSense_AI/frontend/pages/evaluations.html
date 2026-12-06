@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -172,8 +172,7 @@
                 <h2>Prediction Evaluation History</h2>
 
                 <p>
-                    Each row represents a stored historical prediction
-                    observation, not an aggregate station-level metric.
+                    Each row represents the latest available stored historical prediction observation for that station. Observation timestamps may differ because of missing historical records.
                 </p>
 
                 <div style="overflow-x:auto;">
@@ -181,9 +180,10 @@
                         <thead>
                             <tr>
                                 <th>Station</th>
-                                <th>Actual PM2.5 (µg/m³)</th>
-                                <th>Predicted PM2.5 (µg/m³)</th>
-                                <th>Absolute Error (µg/m³)</th>
+                               <th>Actual PM2.5 (<span class="unit">µg/m³</span>)</th>
+<th>Predicted PM2.5 (<span class="unit">µg/m³</span>)</th>
+<th>Absolute Error (<span class="unit">µg/m³</span>)</th>
+
                                 <th>Observation Time</th>
                             </tr>
                         </thead>

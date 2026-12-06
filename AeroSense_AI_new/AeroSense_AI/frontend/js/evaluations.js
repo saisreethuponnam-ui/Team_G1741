@@ -1,4 +1,4 @@
-﻿const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let metricsChart = null;
 let r2Chart = null;
@@ -381,3 +381,4 @@ function setText(id, value) {
 function showStatus(message) {
     setText("statusMessage", message);
 }
+

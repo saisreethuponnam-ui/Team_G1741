@@ -1,5 +1,5 @@
 
-const API_BASE = "http://127.0.0.1:8000/api";
+const API_BASE = "/api";
 
 let stationChart = null;
 let currentStation = "";
@@ -357,3 +357,4 @@ function formatDate(value) {
 function showStatus(message) {
     document.getElementById("statusMessage").textContent = message;
 }
+

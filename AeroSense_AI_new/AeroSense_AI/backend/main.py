@@ -4,6 +4,7 @@ from math import sqrt
 
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import text, func
 
@@ -196,11 +197,42 @@ def get_all_evaluations(db: Session = Depends(get_db)):
 # 10. EVALUATION SUMMARY
 # --------------------------------------------------
 
+# --------------------------------------------------
+# 10. EVALUATION SUMMARY
+# --------------------------------------------------
+
+
 @app.get("/api/evaluations/summary")
 def evaluation_summary(db: Session = Depends(get_db)):
-    records = db.query(
-        models.PredictionEvaluation
-    ).all()
+
+    latest_per_station = (
+        db.query(
+            models.PredictionEvaluation.station_id,
+            func.max(
+                models.PredictionEvaluation.observed_at
+            ).label("latest_timestamp")
+        )
+        .group_by(
+            models.PredictionEvaluation.station_id
+        )
+        .subquery()
+    )
+
+    records = (
+        db.query(models.PredictionEvaluation)
+        .join(
+            latest_per_station,
+            (
+                models.PredictionEvaluation.station_id
+                == latest_per_station.c.station_id
+            )
+            & (
+                models.PredictionEvaluation.observed_at
+                == latest_per_station.c.latest_timestamp
+            )
+        )
+        .all()
+    )
 
     if not records:
         raise HTTPException(
@@ -213,28 +245,20 @@ def evaluation_summary(db: Session = Depends(get_db)):
 
     total = len(records)
 
-    mae = sum(
-        abs(a - p)
-        for a, p in zip(actual, predicted)
-    ) / total
+    mae = sum(abs(a - p) for a, p in zip(actual, predicted)) / total
 
-    mse = sum(
-        (a - p) ** 2
-        for a, p in zip(actual, predicted)
-    ) / total
+    mse = sum((a - p) ** 2 for a, p in zip(actual, predicted)) / total
 
     rmse = sqrt(mse)
 
     mean_actual = sum(actual) / total
 
     total_variance = sum(
-        (a - mean_actual) ** 2
-        for a in actual
+        (a - mean_actual) ** 2 for a in actual
     )
 
     residual_sum = sum(
-        (a - p) ** 2
-        for a, p in zip(actual, predicted)
+        (a - p) ** 2 for a, p in zip(actual, predicted)
     )
 
     r2 = (
@@ -245,17 +269,17 @@ def evaluation_summary(db: Session = Depends(get_db)):
 
     return {
         "total_evaluations": total,
+        "total_stations": total,
         "mae": round(mae, 2),
         "rmse": round(rmse, 2),
         "r2_score": round(r2, 4) if r2 is not None else None,
         "note": (
-            "Metrics are calculated from one latest historical "
-            "evaluation per station, not the full test dataset."
+            "Metrics are calculated using the latest stored "
+            "historical evaluation for each station. "
+            "These are not full test-set performance metrics."
         )
     }
 
-
-# --------------------------------------------------
 # SAVE HISTORICAL MODEL METRICS TO MYSQL
 # --------------------------------------------------
 
@@ -410,32 +434,28 @@ def get_all_episodes(db: Session = Depends(get_db)):
     }
 # --------------------------------------------------
 # 14. POLLUTION EPISODE SUMMARY
-# --------------------------------------------------
-
 @app.get("/api/episodes/summary")
 def episode_summary(db: Session = Depends(get_db)):
-    total = db.query(
-        func.count(models.PollutionEpisode.id)
-    ).scalar()
+    total = db.query(func.count(models.PollutionEpisode.id)).scalar()
 
-    high = db.query(
-        func.count(models.PollutionEpisode.id)
-    ).filter(
+    high = db.query(func.count(models.PollutionEpisode.id)).filter(
         models.PollutionEpisode.severity == "High"
     ).scalar()
 
-    moderate = db.query(
-        func.count(models.PollutionEpisode.id)
-    ).filter(
+    moderate = db.query(func.count(models.PollutionEpisode.id)).filter(
         models.PollutionEpisode.severity == "Moderate"
     ).scalar()
 
-    return {
-        "total_episodes": total or 0,
-        "high_severity": high or 0,
-        "moderate_severity": moderate or 0
-    }
+    stations = db.query(
+        func.count(func.distinct(models.PollutionEpisode.station_id))
+    ).scalar()
 
+    return {
+        "total_episodes": total,
+        "high_episodes": high,
+        "moderate_episodes": moderate,
+        "total_stations": stations
+    }
 
 # --------------------------------------------------
 # 15. GET EPISODES FOR ONE STATION
@@ -909,3 +929,8 @@ def explainability_cases(horizon: int):
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
 
+
+
+
+# PUBLIC FRONTEND HOSTING
+app.mount('/app', StaticFiles(directory='frontend', html=True), name='frontend')
